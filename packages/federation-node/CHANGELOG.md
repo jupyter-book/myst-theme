@@ -1,1 +1,0 @@
-# @myst-theme/federation-node

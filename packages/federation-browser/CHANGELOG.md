@@ -1,3 +1,0 @@
-# @myst-theme/federation-browser
-
-

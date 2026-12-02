@@ -5,7 +5,7 @@
  */
 import { createInstance } from '@module-federation/runtime';
 import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
-import type { ThemeRemote, ConfigRemote } from '@myst-theme/common';
+import type { ThemeRemote, ThemeExtensionConfig } from '@myst-theme/common';
 
 type RemoteResolver = (entry: string) => { hostEntry: string; entry: string } | undefined;
 
@@ -17,7 +17,7 @@ type RemoteResolver = (entry: string) => { hostEntry: string; entry: string } | 
  * @param opts Options to control expansion of the remotes
  */
 export function expandLocalRemotes(
-  remotes: ConfigRemote[],
+  remotes: ThemeExtensionConfig[],
   opts?: { resolver?: RemoteResolver },
 ): ThemeRemote[] {
   return remotes.map((remote) => {

@@ -9,7 +9,7 @@ import type {
   Heading,
   NavigationLink,
   PageLoader,
-  ConfigRemote,
+  ThemeExtensionConfig,
 } from './types.js';
 import type { GenericParent } from 'myst-common';
 import { slugToUrl } from 'myst-common';
@@ -339,7 +339,7 @@ export function parseRedirect(redirect: string): Redirect | undefined {
  *
  * @param spec specification string
  */
-export function parseExtensionSpec(spec: string): ConfigRemote | undefined {
+export function parseExtensionSpec(spec: string): ThemeExtensionConfig | undefined {
   const match = spec.match(/([^@]+)@(.*)/);
   if (!match) {
     return undefined;

@@ -26,11 +26,21 @@ export type Heading = {
   open_in_same_tab?: boolean;
 };
 
-export type ConfigRemote = {
+/**
+ * Parsed config extension type 
+ *
+ * Derived from parsing `<name> @ <entry>`.
+ **/
+export type ThemeExtensionConfig = {
   name: string;
   entry: string;
 };
 
+/**
+ * Resolveable remote expanded from ThemeExtensionConfig.
+ *
+ * May be passed to browser / Node federated remote loaders.
+ */
 export type ThemeRemote = {
   name: string;
   entry: string;
@@ -39,6 +49,12 @@ export type ThemeRemote = {
   type: 'module';
 };
 
+/**
+ * High-level extension information required by MyST Theme
+ * to load an extension and its styles.
+ *
+ * Produced by site loaders for page routes
+ */
 export type ThemeExtensionsMetadata = {
   remotes: ThemeRemote[];
   remoteStyles: string[];

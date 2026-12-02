@@ -340,7 +340,9 @@ export function parseRedirect(redirect: string): Redirect | undefined {
  * @param spec specification string
  */
 export function parseExtensionSpec(spec: string): ThemeExtensionConfig | undefined {
-  const match = spec.match(/([^@]+)@(.*)/);
+  // Require <name> <optional-whitespace> @ <optional-whitespace> <name>
+  // https://regexper.com/#%28%5B%5E%40%5Cs%5D%2B%29%5Cs*%40%5Cs*%28%5B%5E%40%5Cs%5D%2B%29
+  const match = spec.match(/([^@\s]+)\s*@\s*([^@\s]+)/);
   if (!match) {
     return undefined;
   }

@@ -119,7 +119,7 @@ site:
 
 For example, this documentation site loads the demo extension with this config in its [`myst.yml`](https://github.com/jupyter-book/myst-theme/blob/main/docs/myst.yml).
 
-[^public-slash]: During SSR, the theme loads these files from the content server. In the browser, it loads them from URLs that start with `/_public/`.
+[^public-slash]: During SSR, the theme loads these files from the content server. In the browser, it loads them from URLs that start with `/_public/`. Every MyST Theme site uses SSR (even static builds) to generate the initial HTML that users see. Static builds simply perform the SSR step at build time. 
 
 
 ## Running the demo locally

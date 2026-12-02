@@ -12,9 +12,9 @@ Extensions are built from [Federated Modules](https://module-federation.io/) and
 
 ## What is an extension?
 
-A MyST Theme extension is a JavaScript module that the theme loads at runtime.
-It ships new node renderers, and may ship more in the future.
-These renderers re-use the main theme application's React context and other shared modules.
+A MyST Theme extension is a JavaScript module that the theme loads at runtime. It ships new node renderers, and may ship more functionality in the future. Unlike a regular MyST document engine plugin, theme-extensions can re-use the main theme application's shared state and dependencies.[^how-shared]
+
+[^how-shared]: Theme extensions use Module Federation as the mechanism for "hot-loading" new modules at runtime. This system allows a host (MyST Theme) to provide a remote (the extension) with the shared libraries that it needs, such as React. In doing so, it is possible for extensions to share _context_ with the parent React application.
 
 ### Example
 

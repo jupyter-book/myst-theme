@@ -50,6 +50,13 @@ export function expandLocalRemotes(
   });
 }
 
+type AssetFilter = (asset: string) => boolean;
+const notCSSAsset = (asset: string) => !asset.endsWith('.css');
+const decorateWithCSSFilter =
+  (filter?: AssetFilter): AssetFilter =>
+  (asset: string) =>
+    (filter?.(asset) ?? true) && notCSSAsset(asset);
+
 /**
  * We do not want to rely on MF's default preloading of CSS, because it compares href attributes of
  * existing `<link>` nodes in the DOM to determine whether the client already has the necessary link.
@@ -61,8 +68,7 @@ function createCSSPreloadFilter() {
     name: 'disable-css-preload',
     beforePreloadRemote(args: any) {
       args.preloadOps.forEach((op: any) => {
-        const filter = op.filter;
-        op.filter = (asset: string) => (filter?.(asset) ?? true) && !asset.endsWith('.css');
+        op.filter = decorateWithCSSFilter(op.filter);
       });
       return args;
     },

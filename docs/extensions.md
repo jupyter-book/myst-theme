@@ -102,9 +102,7 @@ After you run `vite build` and `vite build --ssr`, the built extension bundle sh
 ## Loading an extension
 
 To load an extension into MyST Theme, add it to the `site.options.extensions` array as a string of the form `name@entrypoint`, with no spaces.
-Use the same `name` that you gave the federation plugin in your `vite.config.mjs`.
-Both `mf-manifest.json` and `<entry>.js` are valid entrypoints.
-We recommend using `mf-manifest.json`.
+Use the same `name` that you gave the federation plugin in your `vite.config.mjs`. The `entrypoint` should consist of the path to the `mf-manifest.json` file built by Vite.
 
 For now, we strongly encourage you to ship theme extensions _with_ the project, as static files under `_public`.
 To do this, add the build output directory, such as `dist/fancy-note/`, to `project.static_files`.

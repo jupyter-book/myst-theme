@@ -8,7 +8,7 @@ We may change or remove this functionality in the future in favour of alternativ
 :::
 
 This page demonstrates the theme extension functionality in `myst-theme`.
-Extensions are built from [Federated Modules](https://module-federation.io/) and export a well-defined interface.
+Extensions are built from [Federated Modules](https://module-federation.io/) and export a well-defined interface (see below).
 
 ## What is an extension?
 

@@ -16,7 +16,7 @@ import ssrEntryLoader from '@module-federation/vite/ssrEntryLoader';
 import { SHARED_PACKAGES, HOST_RUNTIME_SHARED } from '@myst-theme/federation';
 
 import type { ThemeRemote } from '@myst-theme/common';
-import { createInstance } from '@module-federation/runtime';
+import { createInstance as createMFInstance } from '@module-federation/runtime';
 const require = createRequire(import.meta.url);
 
 // Absolute paths of the packages the remote SSR entry imports as bare
@@ -109,7 +109,7 @@ function adaptSSRRemotes(remotes: ThemeRemote[]): Omit<ThemeRemote, 'hostEntry'>
  */
 export async function loadServerRemotes<T>(name: string, remotes: ThemeRemote[]): Promise<T[]> {
   // Server: no plugin-created instance exists, use our own.
-  const instance = createInstance({
+  const instance = createMFInstance({
     name,
     remotes: adaptSSRRemotes(remotes),
     shared: HOST_RUNTIME_SHARED,

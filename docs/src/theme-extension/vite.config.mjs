@@ -6,6 +6,7 @@ import pkg from "./package.json" with { type: "json" };
 
 const builtName = "fancy-note";
 const extensionName = "theme-extension";
+const entrypoint = "./src/index.tsx";
 
 export default defineConfig({
   plugins: [
@@ -35,13 +36,13 @@ export default defineConfig({
   },
   environments: {
     client: {
-      input: "./src/index.tsx",
+      input: entrypoint,
       build: { outDir: `dist/${builtName}/`, target: "chrome89" },
     },
     ssr: {
       build: {
         outDir: `dist/${builtName}/`,
-        ssr: "./src/index.tsx",
+        ssr: entrypoint,
       },
     },
   },

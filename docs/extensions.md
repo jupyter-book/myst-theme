@@ -45,8 +45,29 @@ const v1: ThemeExtensionV1 = {
 export { v1 };
 ```
 
-The `@myst-theme/providers` package exports the `NodeRenderers` type, which is defined in [`packages/providers/src/renderers.tsx`](https://github.com/jupyter-book/myst-theme/blob/5eb9fe451f316aafb2cb19c7b044051c16a4854a/packages/providers/src/renderers.tsx#L5).
-For an example of `NodeRenderers` in use, see [`ANY_RENDERERS`](https://github.com/jupyter-book/myst-theme/blob/5eb9fe451f316aafb2cb19c7b044051c16a4854a/packages/anywidget/src/index.tsx#L6) in the `@myst-theme/anywidget` package.
+`renderers` should be a simple record mapping from a node type to a node renderer 
+```typescript
+const TextNode: NodeRenderer = ({ node }) => {
+  return { type: "text", value: node.value;
+}
+const renderers: NodeRenderers = {
+  text: TextNode
+};
+```
+_or_ a record of specialised node renderers 
+```typescript
+const SpecialTextNode: NodeRenderer = ({ node }) => {
+  return { type: "text", value: `Some text was: ${node.value}`;
+}
+const renderers: NodeRenderers = {
+  text: {
+    // Text node with "special" in its class
+    'text[class^=special]': SpecialTextNode
+  }
+};
+```
+
+The `@myst-theme/providers` package exports the `NodeRenderers` type, which is defined in [`packages/providers/src/renderers.tsx`](https://github.com/jupyter-book/myst-theme/blob/5eb9fe451f316aafb2cb19c7b044051c16a4854a/packages/providers/src/renderers.tsx#L5). For an example of `NodeRenderers` in use, see [`ANY_RENDERERS`](https://github.com/jupyter-book/myst-theme/blob/5eb9fe451f316aafb2cb19c7b044051c16a4854a/packages/anywidget/src/index.tsx#L6) in the `@myst-theme/anywidget` package.
 
 ## Building an extension
 

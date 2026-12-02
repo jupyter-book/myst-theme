@@ -86,7 +86,7 @@ function createCSSPreloadFilter() {
 export async function loadClientRemotes<T>(name: string, remotes: ThemeRemote[]): Promise<T[]> {
   const instance = createMFInstance({
     name,
-    remotes: remotes,
+    remotes,
     shared: HOST_RUNTIME_SHARED,
     plugins: [createCSSPreloadFilter() as any],
   });

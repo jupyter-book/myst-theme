@@ -51,7 +51,8 @@ export function expandLocalRemotes(
 }
 
 /**
- * We do not want to rely on MF's default preloading of CSS, because it compares href attributes to determine whether the client already has the necessary link.
+ * We do not want to rely on MF's default preloading of CSS, because it compares href attributes of
+ * existing `<link>` nodes in the DOM to determine whether the client already has the necessary link.
  * At SSR time, we cannot create an href, only a pathname, so <link href=/foo.css /> is not recognised
  * by the MF preload duplicate detection, and we end up with two CSS outputs
  */

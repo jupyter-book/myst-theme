@@ -39,15 +39,14 @@ export function expandLocalRemotes(
     }
 
     const resolved = opts?.resolver?.(entry);
-    if (resolved !== undefined) {
-      return {
-        name,
-        ...resolved,
-        type: 'module',
-      };
-    } else {
-      return { name, entry, hostEntry: entry, type: 'module' };
-    }
+    return {
+      name,
+      entry,
+      hostEntry: entry,
+      // Allow resolver to clobber defaults
+      ...resolved,
+      type: 'module',
+    };
   });
 }
 

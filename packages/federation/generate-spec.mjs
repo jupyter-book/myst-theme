@@ -73,11 +73,9 @@ export const SHARED_PACKAGES = Array.from(Object.keys(HOST_RUNTIME_SHARED));
 
 
 export type ThemeExtensionV1 = {
-    v1: {
-      renderers?: NodeRenderers;
-    }
+  renderers?: NodeRenderers;
 };
-export type ThemeExtension = ThemeExtensionV1;
+export type ThemeExtension = { v1: ThemeExtensionV1 };
 
 export type PackageJSON = {
   dependencies?: Record<string, string>;

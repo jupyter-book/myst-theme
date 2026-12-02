@@ -39,7 +39,7 @@ This node type does not exist in the theme. Its renderer and CSS were loaded at 
 Any extension module must provide a `v1` named export with the following specification:
 
 ```typescript
-const v1: ThemeExtensionV1['v1'] = {
+const v1: ThemeExtensionV1 = {
   renderers: NodeRenderers
 };
 export { v1 };

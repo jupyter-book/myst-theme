@@ -14,7 +14,6 @@ export default defineConfig({
       name: extensionName,
       filename: "themeExtension.js",
       type: "module",
-
       exposes: {
         ".": "./src/index",
       },

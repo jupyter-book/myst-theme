@@ -4,7 +4,7 @@ title: Extensions
 
 :::{caution} Extensions are experimental and may break!
 MyST Theme ships with _experimental_ support for extensions.
-We may change or remove this functionality in the future in favour of alternatives!
+We may change or remove this functionality in the future in favour of alternatives.
 :::
 
 This page demonstrates the theme extension functionality in `myst-theme`.

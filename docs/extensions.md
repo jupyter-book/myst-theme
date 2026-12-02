@@ -20,8 +20,7 @@ These renderers re-use the main theme application's React context and other shar
 
 Once MyST Theme has loaded an extension, it uses the extension's renderers whenever it renders a matching node.
 
-For example, here is a snippet that creates a `fancyNote` node.
-The `{fancy-note}` directive comes from a [small MyST plugin](https://github.com/jupyter-book/myst-theme/blob/main/docs/src/fancy-note.mjs) that this site loads.
+For example, here is a snippet that creates a `fancyNote` node using a bespoke `fancy-note` directive. The `{fancy-note}` directive comes from a [small MyST plugin](https://github.com/jupyter-book/myst-theme/blob/main/docs/src/fancy-note.mjs) that this site loads:
 
 ```markdown
 :::{fancy-note} A custom node
@@ -29,7 +28,7 @@ This node type does not exist in the theme. Its renderer and CSS were loaded at 
 :::
 ```
 
-produces:
+Directives are syntax-supported enhancements that enable authors to express richer constructs in their markup. MyST is very careful to separate and distinguish between content (MyST AST) and presentation (the MyST Theme, and exporters) of a project. Because of this separation, a regular MyST plugin cannot change how an existing or new node type is rendered in e.g. the theme. For this, we need to load theme-specific functionality, in the form of a theme extension. On this site, we've loaded [a special `fancyNote` node renderer](https://github.com/jupyter-book/myst-theme/blob/main/docs/src/theme-extension/src/index.tsx), which renders the `fancyNote` node as follows:
 
 :::{fancy-note} A custom node
 This node type does not exist in the theme. Its renderer and CSS were loaded at runtime.

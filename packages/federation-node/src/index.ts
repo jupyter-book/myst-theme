@@ -25,6 +25,8 @@ function resolveSharedFromHost(specifiers: string[]): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const specifier of specifiers) {
     try {
+      // Find the on-disk path to the module,
+      // e.g. `require.resolve("react")` → `"/foo/bar/react.js"`
       resolved[specifier] = require.resolve(specifier);
     } catch {
       // Not installed on the server: the loader leaves the specifier untouched.

@@ -56,6 +56,20 @@ type Manifest = {
   exposes?: { assets?: { css?: { sync?: string[]; async?: string[] } } }[];
 };
 
+// URL requires an origin to contruct a valid URL, but
+// remotes defined relative to this site's origin do not have one —
+// The origin is not known at build time.
+// We therefore construct a bogus origin that can be found later.
+const PLACEHOLDER_PROTOCOL = 'myst-placeholder:';
+const PLACEHOLDER_ORIGIN = `${PLACEHOLDER_PROTOCOL}//not-a-host.com`;
+
+/**
+ * Extract either the exact href (for external remotes) or the pathname (for same-origin remotes with a placeholder origin)
+ */
+function hrefOrPathname(url: URL): string {
+  return url.protocol === PLACEHOLDER_PROTOCOL ? url.pathname : url.href;
+}
+
 /**
  * The server generates <link> nodes, but does not fetch them. We must generate the proper
  * URL that will resolve on the client. Each MyST theme federated module is required to publish
@@ -65,20 +79,23 @@ type Manifest = {
  *
  **/
 export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]> {
-  const hrefs = await Promise.all(
+  const hrefOrPathnames = await Promise.all(
     remotes.map(async (remote) => {
       // Client assets are loaded against the remote.entry, but the manifest is needed at
-      // SSR time via the remote.hostEntry
-      const publicEntry = new URL(remote.entry, 'https://not-a-host.com');
+      // Browser-time entrypoint URL (with possible placeholder origin)
+      const publicEntry = new URL(remote.entry, PLACEHOLDER_ORIGIN);
+
+      // Fetchable entry (at SSR time) with a valid origin
       const cdnEntry = remote.hostEntry;
       const manifestURL = new URL('mf-manifest.json', cdnEntry);
+
       try {
         const response = await fetch(manifestURL);
         if (!response.ok) return [];
         const manifest = (await response.json()) as Manifest;
         return (manifest.exposes ?? []).flatMap((expose) =>
-          [...(expose.assets?.css?.sync ?? []), ...(expose.assets?.css?.async ?? [])].map(
-            (file) => new URL(file, publicEntry).pathname,
+          [...(expose.assets?.css?.sync ?? []), ...(expose.assets?.css?.async ?? [])].map((file) =>
+            hrefOrPathname(new URL(file, publicEntry)),
           ),
         );
       } catch {
@@ -87,7 +104,7 @@ export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]>
       }
     }),
   );
-  return [...new Set(hrefs.flat())];
+  return [...new Set(hrefOrPathnames.flat())];
 }
 /**
  * Adapt theme remote definitions with aliases for host-local remotes by swapping the client-local remote for the host-local remote.

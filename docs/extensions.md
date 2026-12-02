@@ -84,7 +84,7 @@ This configuration can be a little fiddly, so we recommend copying the demo's [`
 In the future, we will likely build tooling to bootstrap this process.
 We track this work in https://github.com/jupyter-book/mystmd/issues/2620.
 
-The two most important parts of the MF config are:
+The two most important parts of the MF config are that:
 
 - It uses `buildRemoteShared` from `@myst-theme/federation` to define the set of shared packages.
 - The build writes a manifest, `mf-manifest.json`.

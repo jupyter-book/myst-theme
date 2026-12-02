@@ -104,24 +104,26 @@ After you run `vite build` and `vite build --ssr`, the built extension bundle sh
 To load an extension into MyST Theme, add it to the `site.options.extensions` array as a string of the form `name@entrypoint`, with no spaces.
 Use the same `name` that you gave the federation plugin in your `vite.config.mjs`. The `entrypoint` should consist of the path to the `mf-manifest.json` file built by Vite.
 
-For now, we strongly encourage you to ship theme extensions _with_ the project, as static files under `_public`.
-To do this, add the build output directory, such as `dist/fancy-note/`, to `project.static_files`.
-Then define the entrypoint relative to the public path, as `name@/<folder>/mf-manifest.json`.
-Here, `/` means the folder where `project.static_files` puts its files.
-During SSR, the theme loads these files from the content server.
-In the browser, it loads them from URLs that start with `/_public/`.
-
-For example, this documentation site loads the demo extension with this config in its [`myst.yml`](https://github.com/jupyter-book/myst-theme/blob/main/docs/myst.yml):
+The built extension should be added to the MyST project's static files via `project.static_files` e.g.
 
 ```yaml
 project:
   static_files:
-    - src/theme-extension/dist/fancy-note # served at /fancy-note/
+    - src/theme-extension/dist/fancy-note/ # served at /_public/fancy-note/
+```
+
+Then the extension can be added to the site extensions list as `name@/<folder>/mf-manifest.json`. Here, `/` is understood by MyST Theme to be the folder where `project.static_files` puts its files.[^public-slash]
+```yaml
 site:
   options:
     extensions:
       - theme-extension@/fancy-note/mf-manifest.json
 ```
+
+For example, this documentation site loads the demo extension with this config in its [`myst.yml`](https://github.com/jupyter-book/myst-theme/blob/main/docs/myst.yml).
+
+[^public-slash]: During SSR, the theme loads these files from the content server. In the browser, it loads them from URLs that start with `/_public/`.
+
 
 ## Running the demo locally
 

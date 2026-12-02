@@ -27,6 +27,7 @@ export default defineConfig({
   build: {
     // Ensure that SSR build doesn't clobber client build
     emptyOutDir: false,
+    outDir: `dist/${builtName}/`,
   },
   ssr: {
     // By default, the SSR remote entry keeps these external to resolve from the host,
@@ -36,11 +37,9 @@ export default defineConfig({
   environments: {
     client: {
       input: entrypoint,
-      build: { outDir: `dist/${builtName}/`, target: "chrome89" },
     },
     ssr: {
       build: {
-        outDir: `dist/${builtName}/`,
         ssr: entrypoint,
       },
     },

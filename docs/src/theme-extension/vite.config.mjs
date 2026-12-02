@@ -44,10 +44,12 @@ export default defineConfig({
       },
     },
   },
+  // bun run dev
   server: {
     origin: "http://localhost:8080",
     port: 8080,
     cors: true,
   },
+  // bun run preview
   preview: { port: 8080, cors: true },
 });

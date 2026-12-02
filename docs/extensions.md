@@ -87,7 +87,7 @@ We track this work in https://github.com/jupyter-book/mystmd/issues/2620.
 The two most important parts of the MF config are that:
 
 - It uses `buildRemoteShared` from `@myst-theme/federation` to define the set of shared packages.
-- The build writes a manifest, `mf-manifest.json`.
+- The build writes a manifest, `mf-manifest.json`, which describes the contents of the extension (including where to find its stylesheets and JS entrypoints).
 
 To build the project, you'll need several Vite and MF dependencies.
 See the demo's [`package.json`](https://github.com/jupyter-book/myst-theme/blob/main/docs/src/theme-extension/package.json) for the list.

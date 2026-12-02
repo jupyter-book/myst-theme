@@ -7,7 +7,7 @@ import { createInstance } from '@module-federation/runtime';
 import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
 import type { ThemeRemote, ConfigRemote } from '@myst-theme/common';
 
-type RemoteResolver = (entry: ConfigRemote) => { hostEntry: string; entry: string } | undefined;
+type RemoteResolver = (entry: string) => { hostEntry: string; entry: string } | undefined;
 
 /**
  * Remotes may be defined relative to the host. To avoid fetching against a route, we directly use the CDN url for SSR.
@@ -21,15 +21,24 @@ export function expandLocalRemotes(
   opts?: { resolver?: RemoteResolver },
 ): ThemeRemote[] {
   return remotes.map((remote) => {
-    const resolved = opts?.resolver?.(remote);
+    const name = remote.name;
+    // Allow remote to specify the exact entrypoint of mf-manifest.json, or
+    // a JS file, but otherwise assume /mf-manifest.json
+    let entry = remote.entry;
+    if (!/\/(mf-manifest\.json|[^/]*\.js)$/.test(entry)) {
+      const stem = entry.replace(/\/$/, '');
+      entry = `${stem}/mf-manifest.json`;
+    }
+
+    const resolved = opts?.resolver?.(entry);
     if (resolved !== undefined) {
       return {
-        ...remote,
+        name,
         ...resolved,
         type: 'module',
       };
     } else {
-      return { ...remote, hostEntry: remote.entry, type: 'module' };
+      return { name, entry, hostEntry: entry, type: 'module' };
     }
   });
 }

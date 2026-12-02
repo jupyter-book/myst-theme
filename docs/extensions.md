@@ -101,10 +101,7 @@ After you run `vite build` and `vite build --ssr`, the built extension bundle sh
 
 ## Loading an extension
 
-To load an extension into MyST Theme, add it to the `site.options.extensions` array as a string of the form `name@entrypoint`, with no spaces.
-Use the same `name` that you gave the federation plugin in your `vite.config.mjs`. The `entrypoint` should consist of the path to the `mf-manifest.json` file built by Vite.
-
-The built extension should be added to the MyST project's static files via `project.static_files` e.g.
+To load an extension into MyST Theme, first add the build output to the MyST project's static files via `project.static_files` e.g.
 
 ```yaml
 project:
@@ -112,12 +109,12 @@ project:
     - src/theme-extension/dist/fancy-note/ # served at /_public/fancy-note/
 ```
 
-Then the extension can be added to the site extensions list as `name@/<folder>/mf-manifest.json`. Here, `/` is understood by MyST Theme to be the folder where `project.static_files` puts its files.[^public-slash]
+Then the extension can be added to the site extensions list as `name@/<build-folder>`, e.g. `theme-extension@/fancy-note`. Here, `/` is understood by MyST Theme to be the folder where `project.static_files` puts its files.[^public-slash]
 ```yaml
 site:
   options:
     extensions:
-      - theme-extension@/fancy-note/mf-manifest.json
+      - theme-extension@/fancy-note
 ```
 
 For example, this documentation site loads the demo extension with this config in its [`myst.yml`](https://github.com/jupyter-book/myst-theme/blob/main/docs/myst.yml).

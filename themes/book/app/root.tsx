@@ -58,7 +58,7 @@ async function createExtensions(
   baseURL: string,
 ): Promise<ThemeExtensionsMetadata> {
   const remotes = expandLocalRemotes(configRemotes, {
-    resolver: ({ entry }: ConfigRemote) => {
+    resolver: (entry: string) => {
       if (entry.startsWith('/')) {
         return {
           hostEntry: getCDNUrl(entry.slice(1)),
@@ -67,6 +67,7 @@ async function createExtensions(
       }
     },
   });
+  console.dir({ remotes });
   const remoteStyles = await getRemoteStyles(remotes);
   return {
     remotes,

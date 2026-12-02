@@ -71,7 +71,10 @@ The `@myst-theme/providers` package exports the `NodeRenderers` type, which is d
 
 ## Building an extension
 
-Each extension must be built from a JavaScript or TypeScript project with the [Vite](https://vite.dev) build system.
+Each extension must be built from a JavaScript or TypeScript project with the [Vite](https://vite.dev) build system.[^why-vite]
+
+[^why-vite]: Vite was chosen because the technical requirements of a MyST Theme extension are not small, and Vite has nearly out-of-the-box support for everything we need!
+
 The Vite config needs two important pieces:
 
 - Server-side rendering ({abbr}`SSR (Server Side Rendering)`)

@@ -19,10 +19,9 @@ import type { ThemeRemote } from '@myst-theme/common';
 import { createInstance as createMFInstance } from '@module-federation/runtime';
 const require = createRequire(import.meta.url);
 
-// Absolute paths of the packages the remote SSR entry imports as bare
-// specifiers. The loader rewrites them to these files so the remote renders
-// with the same React instance as the host (hooks and context keep working).
-function resolveShared(specifiers: string[]): Record<string, string> {
+// Try to resolve shared modules from the host runtime. If the found,
+// these modules will be used rather than loaded from other remotes.
+function resolveSharedFromHost(specifiers: string[]): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const specifier of specifiers) {
     try {
@@ -31,7 +30,6 @@ function resolveShared(specifiers: string[]): Record<string, string> {
       // Not installed on the server: the loader leaves the specifier untouched.
     }
   }
-  console.log(resolved);
   return resolved;
 }
 
@@ -42,7 +40,7 @@ function resolveShared(specifiers: string[]): Record<string, string> {
  */
 function createSSREntryLoader() {
   return ssrEntryLoader({
-    resolvedShared: resolveShared([
+    resolvedShared: resolveSharedFromHost([
       'react/jsx-runtime',
       'react/jsx-dev-runtime',
       '@module-federation/runtime',

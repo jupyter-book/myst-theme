@@ -39,6 +39,7 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0",
     "oxfmt": "^0.78.0",
     "vite": "^8"
   }

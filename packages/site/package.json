@@ -57,6 +57,7 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0",
     "@types/lodash.throttle": "^4.1.7",
     "vite": "^8.0.0"
   }

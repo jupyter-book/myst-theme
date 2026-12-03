@@ -58,10 +58,9 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "packageManager": "bun@1.3.10",
+  "packageManager": "bun@1.3.10",  
   "lint-staged": {
-    "*.ts": "eslint --config ./.eslintrc.js --fix",
-    "*.{js,jsx,ts,tsx,md,html,css,json}": "prettier --write"
+    "*.{ts,tsx,md}": "oxfmt"
   },
   "patchedDependencies": {
     "@jupyter-widgets/controls@5.0.12": "patches/@jupyter-widgets%2Fcontrols@5.0.12.patch",

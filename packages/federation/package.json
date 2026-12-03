@@ -15,7 +15,6 @@
   "sideEffects": false,
   "scripts": {
     "clean": "rm -rf dist",
-    "format": "prettier --write \"src/**/*.{ts,tsx,md}\"",
     "generate": "node ./generate-spec.mjs",
     "build:esm": "tsc --project ./tsconfig.json --module Node16 --outDir dist --declaration",
     "build": "npm-run-all -l clean generate format build:esm"

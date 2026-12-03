@@ -1,7 +1,6 @@
 import React, { useRef, useCallback, useState } from 'react';
 import classNames from 'classnames';
 
-import * as Popover from '@radix-ui/react-popover';
 import {
   RocketIcon,
   Cross2Icon,
@@ -14,6 +13,10 @@ import {
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import { BinderIcon, JupyterIcon } from '@scienceicons/react/24/solid';
 import * as Form from '@radix-ui/react-form';
+import * as Tabs from '@radix-ui/react-tabs';
+import * as RadioGroup from '@radix-ui/react-radio-group';
+import * as Dialog from '@radix-ui/react-dialog';
+
 import type { ExpandedThebeFrontmatter, BinderHubOptions } from 'myst-frontmatter';
 
 const GITHUB_USERNAME_REPO_REGEX =
@@ -307,7 +310,7 @@ async function interrogateProviderType(baseUrl: string): Promise<ProviderType | 
   return 'error';
 }
 
-function DetectLaunchContent(props: ModalLaunchProps) {
+function CustomComputeDialog(props: ModalLaunchProps) {
   const { thebe, location, onLaunch } = props;
   const { binder } = thebe;
   const defaultBinderBaseURL = binder?.url ?? 'https://mybinder.org';
@@ -428,10 +431,7 @@ function DetectLaunchContent(props: ModalLaunchProps) {
       <Form.Field className="myst-fm-launch-form mb-2.5 grid" name="url">
         <div className="flex flex-col items-baseline justify-between">
           <Form.Label className="myst-fm-launch-label text-[15px] font-medium leading-[35px]">
-            Enter a JupyterHub or BinderHub URL, e.g.{' '}
-            <a href="https://mybinder.org" className="font-medium text-myst-active hover:underline">
-              https://mybinder.org
-            </a>
+            URL
           </Form.Label>
           <Form.Message className="text-[13px] opacity-80" match="typeMismatch">
             Please provide a valid URL that starts with http(s).
@@ -456,10 +456,11 @@ function DetectLaunchContent(props: ModalLaunchProps) {
           </span>
           <Form.Control asChild>
             <input
-              className="myst-fm-launch-input ps-[32px] box-border inline-flex h-[35px] w-full appearance-none items-center justify-center rounded px-2.5 text-[15px] leading-none shadow-[0_0_0_1px] shadow-myst-border-strong outline-none bg-myst-bg-secondary hover:shadow-[0_0_0_1px_black] focus:shadow-[0_0_0_2px_black]"
+              className="myst-fm-launch-input ps-[32px] box-border inline-flex h-[35px] w-full appearance-none items-center justify-center rounded px-2.5 text-[15px] leading-none shadow-[0_0_0_1px] shadow-myst-border-strong outline-none bg-myst-bg hover:shadow-[0_0_0_1px_black] focus:shadow-[0_0_0_2px_black]"
               type="url"
               placeholder={defaultBinderBaseURL}
               required
+              autoComplete="off"
               ref={urlRef}
               onChange={onUrlChanged}
             />
@@ -470,7 +471,7 @@ function DetectLaunchContent(props: ModalLaunchProps) {
       <details
         className={classNames(
           'myst-fm-launch-modal-body rounded-md my-5 shadow dark:shadow-2xl dark:shadow-neutral-900 overflow-hidden',
-          'bg-myst-bg-secondary border border-myst-border',
+          'bg-myst-bg border border-myst-border',
           { hidden: !(detectedProviderType === 'jupyterhub' || detectedProviderType === 'error') },
         )}
         open={false}
@@ -547,25 +548,115 @@ function DetectLaunchContent(props: ModalLaunchProps) {
       </fieldset>
 
       <fieldset
-        className={classNames('myst-fm-launch-modal-footer flex flex-row justify-between mt-6', {
+        className={classNames('myst-fm-launch-modal-footer flex flex-row justify-end mt-6 gap-2', {
           hidden: detectedProviderType === undefined,
         })}
         disabled={detectedProviderType === undefined}
       >
-        <Form.Submit asChild>
-          <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-orange-500 hover:bg-orange-600 outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none">
-            <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />
-          </button>
-        </Form.Submit>
-
         <CopyButton
-          className="inline-flex h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-gray-400 hover:bg-gray-500 outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none"
+          className="inline-flex h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-secondary hover:bg-myst-secondary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none"
           defaultMessage="Copy Link"
           copiedMessage="Link Copied"
           buildLink={buildValidLink}
         />
+        <Form.Submit asChild>
+          <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none">
+            <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />
+          </button>
+        </Form.Submit>
       </fieldset>
     </Form.Root>
+  );
+}
+
+function RecommendedComputeDialog(props: ModalLaunchProps) {
+  const _urls = new Set<string>();
+  if (props.thebe.binder?.url) {
+    _urls.add(ensureBasename(props.thebe.binder.url));
+  }
+  _urls.add(ensureBasename('https://mybinder.org'));
+  const urls = [..._urls];
+
+  const onSubmit = useCallback(
+    (event: React.SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+
+      const data = Object.fromEntries(new FormData(event.target as any) as any);
+      const baseUrl = ensureBasename(data.environment);
+      const link = makeBinderURL({ ...(props.thebe.binder ?? {}), url: baseUrl }, props.location);
+      // Link should exist, but guard anyway
+      if (link) {
+        window.open(link, '_blank')?.focus();
+      }
+      props.onLaunch?.();
+    },
+    [urls, props.onLaunch, props.thebe.binder, props.location],
+  );
+
+  return (
+    <Form.Root onSubmit={onSubmit}>
+      <RadioGroup.Root
+        name="environment"
+        className="flex flex-col gap-4"
+        defaultValue={urls[0]}
+        aria-label="View density"
+      >
+        {urls.map((url, index) => {
+          return (
+            <label
+              className="flex items-center rounded h-12 gap-2 overflow-hidden shadow hover:shadow-md border border-myst-bg-secondary has-[data-state=checked]:border-myst-active"
+              htmlFor={`item-${index}`}
+              key={`item-${index}`}
+            >
+              <span className="flex flex-col h-full justify-center p-2 bg-myst-bg-secondary">
+                <RadioGroup.Item
+                  className="bg-myst-bg rounded-full w-4 h-4 data-[state=checked]:bg-myst-active"
+                  value={url}
+                  id={`item-${index}`}
+                >
+                  <RadioGroup.Indicator className="flex items-center justify-center relative w-full h-full after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:bg-myst-bg after:rounded-full after:w-2 after:h-2" />
+                </RadioGroup.Item>
+              </span>
+              <span className="p-l-4">{url}</span>
+            </label>
+          );
+        })}
+      </RadioGroup.Root>{' '}
+      <Form.Submit asChild>
+        <div className="flex flex-row justify-end mt-6 gap-2">
+          <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none mt-4">
+            <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />
+          </button>
+        </div>
+      </Form.Submit>
+    </Form.Root>
+  );
+}
+
+function ComputeDialog(props: ModalLaunchProps) {
+  return (
+    <Tabs.Root className="flex flex-col bg-myst-bg text-myst-text" defaultValue="recommended">
+      <Tabs.List className="flex shrink-0" aria-label="Choose the compute provider">
+        <Tabs.Trigger
+          className="flex flex-1 items-center justify-center data-[state=active]:border-b border-solid border-myst-border p-1 border-myst-active"
+          value="recommended"
+        >
+          Recommended
+        </Tabs.Trigger>
+        <Tabs.Trigger
+          className="flex flex-1 items-center justify-center data-[state=active]:border-b border-solid border-myst-border p-1 border-myst-active"
+          value="custom"
+        >
+          Custom
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content className=" grow p-5 rounded-bl-md rounded-br-md" value="recommended">
+        <RecommendedComputeDialog {...props} />
+      </Tabs.Content>
+      <Tabs.Content className=" grow p-5 rounded-bl-md rounded-br-md" value="custom">
+        <CustomComputeDialog {...props} />
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
 
@@ -575,8 +666,8 @@ export function LaunchButton(props: LaunchProps) {
     closeRef.current?.click?.();
   }, []);
   return (
-    <Popover.Root>
-      <Popover.Trigger asChild>
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
         <button
           className="myst-fm-launch-button inline-flex size-[24px] text-myst-text-tertiary hover:text-[#E18435] items-center justify-center"
           aria-label="Launch in external computing interface"
@@ -584,23 +675,31 @@ export function LaunchButton(props: LaunchProps) {
         >
           <RocketIcon className="myst-fm-launch-icon" />
         </button>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          className="myst-fm-launch-modal myst-fm-launch-modal-content z-30 text-myst-text-secondary bg-myst-bg-secondary p-5 rounded shadow-[0_10px_38px_-10px_hsla(206,22%,7%,.35),0_10px_20px_-15px_hsla(206,22%,7%,.2)] max-w-[400px]"
-          sideOffset={5}
-        >
-          <DetectLaunchContent {...props} onLaunch={closePopover} />
-          <Popover.Close
-            className="absolute right-[5px] top-[5px] inline-flex size-[25px] items-center justify-center rounded-full"
-            aria-label="Close"
-            ref={closeRef}
-          >
-            <Cross2Icon />
-          </Popover.Close>
-          <Popover.Arrow className="fill-white" />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed bg-black/50 inset-0 z-30" />
+        <Dialog.Content className="z-30 bg-myst-bg rounded fixed top-0 left-0 md:top-1/2 md:left-1/2 md:-translate-y-1/2 md:-translate-x-1/2 max-w-screen-md p-6 text-myst-text w-screen md:w-fit h-screen md:h-fit">
+          <Dialog.Title className="text-lg font-medium">Launch in Compute Environment</Dialog.Title>
+          <Dialog.Description className="my-2">
+            Open this content in an external compute environment such as{' '}
+            <a className="link" href="https://mybinder.org">
+              mybinder.org
+            </a>
+            .
+          </Dialog.Description>
+
+          <ComputeDialog {...props} onLaunch={closePopover} />
+
+          <Dialog.Close asChild ref={closeRef}>
+            <button
+              className="IconButton inline-flex items-center justify-center absolute top-2 right-2 h-6 w-6 rounded-full bg-myst-secondary-bg"
+              aria-label="Close"
+            >
+              <Cross2Icon />
+            </button>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

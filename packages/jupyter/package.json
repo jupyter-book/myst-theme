@@ -18,7 +18,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "lint": "eslint \"src/**/*.ts*\" \"src/**/*.tsx\" -c ./.eslintrc.cjs",
-    "
+
     "dev": "npm-run-all --parallel \"build:* -- --watch\"",
     "build:esm": "tsc",
     "build": "npm-run-all -l clean -p build:esm",

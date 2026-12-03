@@ -93,9 +93,6 @@
         "eslint-plugin-prettier": "^5.5.7",
         "typescript-eslint": "^8.72.2",
       },
-      "devDependencies": {
-        "@repo/eslint-config": "workspace:*",
-      },
       "peerDependencies": {
         "eslint": "^10.14.0",
       },
@@ -447,7 +444,7 @@
       "name": "tsconfig",
       "version": "0.0.0",
       "devDependencies": {
-        "eslint": "^8.21.0",
+        "@repo/eslint-config": "workspace:*",
       },
     },
     "styles": {

@@ -10,9 +10,11 @@
     --myst-color-active-bg: rgba(147, 197, 253, 0.3); /* blue-300/30 */
     --myst-color-active-surface: #eff6ff; /* blue-50 */
 
-    /* Buttons / primary actions */
+    /* Buttons / actions */
     --myst-color-primary: #3b82f6; /* blue-500 */
     --myst-color-primary-hover: #1d4ed8; /* blue-700 */
+    --myst-color-secondary: oklch(70.7% 0.022 261.325); /* gray-400 */
+    --myst-color-secondary-hover: oklch(55.1% 0.027 264.364); /* gray-500 */
 
     /* Focus indicators */
     --myst-color-focus-ring: #3b82f6; /* blue-500 */
@@ -96,7 +98,6 @@
     --myst-color-proof: #6b7280; /* gray-500 */
     --myst-color-proof-bg: #f9fafb; /* gray-50 */
     --myst-color-proof-text: #4b5563; /* gray-600 */
-
   }
 
   .dark {
@@ -169,7 +170,6 @@
 
     --myst-color-proof-bg: #0f172a; /* slate-900 */
     --myst-color-proof-text: #9ca3af; /* gray-400 */
-
   }
 }
 

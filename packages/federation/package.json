@@ -38,6 +38,7 @@
     "@module-federation/vite": "^1.23.5"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "oxfmt": "^0.78.0",
     "vite": "^8"
   }

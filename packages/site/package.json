@@ -17,7 +17,6 @@
     "clean": "rm -rf dist",
     "compile": "tsc --noEmit",
     "lint": "eslint src/**/*.ts*",
-
     "dev": "npm-run-all --parallel \"build:* -- --watch\"",
     "build:esm": "tsc",
     "build": "npm-run-all -l clean -p build:esm"
@@ -57,6 +56,7 @@
     "react-dom": "^18.0 || ^19.0"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "@types/lodash.throttle": "^4.1.7",
     "vite": "^8.0.0"
   }

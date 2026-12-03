@@ -9,6 +9,6 @@
     "react-library.json"
   ],
   "devDependencies": {
-    "eslint": "^8.21.0"
+    "@repo/eslint-config": "workspace:*"
   }
 }

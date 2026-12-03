@@ -16,7 +16,6 @@
   "scripts": {
     "clean": "rm -rf dist",
     "lint": "eslint \"src/**/*.ts*\" -c ./.eslintrc.cjs",
-
     "test": "vitest run",
     "test:watch": "vitest watch",
     "dev": "npm-run-all --parallel \"build:* -- --watch\"",
@@ -30,6 +29,7 @@
     "unist-util-select": "^4.0.3"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "myst-frontmatter": "^1.11.0",
     "myst-spec": "^0.0.5",
     "myst-spec-ext": "^1.11.0"

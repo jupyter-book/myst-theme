@@ -13,7 +13,6 @@ function api404(message = 'No API route found at this URL') {
   );
 }
 
-
 interface ParamsType {
   '*': string;
 }

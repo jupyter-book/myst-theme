@@ -670,8 +670,8 @@ export function LaunchButton(props: LaunchProps) {
       <Dialog.Trigger asChild>
         <button
           className="myst-fm-launch-button inline-flex size-[24px] text-myst-text-tertiary hover:text-[#E18435] items-center justify-center"
-          aria-label="Launch in external computing interface"
-          title="Launch in external computing interface"
+          aria-label="Launch in Compute Environment"
+          title="Launch in Compute Environment"
         >
           <RocketIcon className="myst-fm-launch-icon" />
         </button>

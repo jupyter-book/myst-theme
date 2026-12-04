@@ -2,12 +2,20 @@
  * Client-side tooling for loading federated modules in MyST theme
  *
  * Initial implementation built from examples given by @gioboa on GitHub — thanks!
+ *
+ * Copyright 2026 Giorgio Boa
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import { createInstance } from '@module-federation/runtime';
+import { createInstance as createMFInstance } from '@module-federation/runtime';
 import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
-import type { ThemeRemote, ConfigRemote } from '@myst-theme/common';
+import type { ThemeRemote, ThemeExtensionConfig } from '@myst-theme/common';
 
-type RemoteResolver = (entry: ConfigRemote) => { hostEntry: string; entry: string } | undefined;
+type RemoteResolver = (entry: string) => { cdnEntry: string; entry: string } | undefined;
 
 /**
  * Remotes may be defined relative to the host. To avoid fetching against a route, we directly use the CDN url for SSR.
@@ -17,25 +25,41 @@ type RemoteResolver = (entry: ConfigRemote) => { hostEntry: string; entry: strin
  * @param opts Options to control expansion of the remotes
  */
 export function expandLocalRemotes(
-  remotes: ConfigRemote[],
+  remotes: ThemeExtensionConfig[],
   opts?: { resolver?: RemoteResolver },
 ): ThemeRemote[] {
   return remotes.map((remote) => {
-    const resolved = opts?.resolver?.(remote);
-    if (resolved !== undefined) {
-      return {
-        ...remote,
-        ...resolved,
-        type: 'module',
-      };
-    } else {
-      return { ...remote, hostEntry: remote.entry, type: 'module' };
+    const name = remote.name;
+    // Allow remote to specify the exact entrypoint of mf-manifest.json, or
+    // a JS file, but otherwise assume /mf-manifest.json
+    let entry = remote.entry;
+    if (!/\/(mf-manifest\.json|[^/]*\.js)$/.test(entry)) {
+      const stem = entry.replace(/\/$/, '');
+      entry = `${stem}/mf-manifest.json`;
     }
+
+    const resolved = opts?.resolver?.(entry);
+    return {
+      name,
+      entry,
+      cdnEntry: entry,
+      // Allow resolver to clobber defaults
+      ...resolved,
+      type: 'module',
+    };
   });
 }
 
+type AssetFilter = (asset: string) => boolean;
+const notCSSAsset = (asset: string) => !asset.endsWith('.css');
+const decorateWithCSSFilter =
+  (filter?: AssetFilter): AssetFilter =>
+  (asset: string) =>
+    (filter?.(asset) ?? true) && notCSSAsset(asset);
+
 /**
- * We do not want to rely on MF's default preloading of CSS, because it compares href attributes to determine whether the client already has the necessary link.
+ * We do not want to rely on MF's default preloading of CSS, because it compares href attributes of
+ * existing `<link>` nodes in the DOM to determine whether the client already has the necessary link.
  * At SSR time, we cannot create an href, only a pathname, so <link href=/foo.css /> is not recognised
  * by the MF preload duplicate detection, and we end up with two CSS outputs
  */
@@ -44,8 +68,7 @@ function createCSSPreloadFilter() {
     name: 'disable-css-preload',
     beforePreloadRemote(args: any) {
       args.preloadOps.forEach((op: any) => {
-        const filter = op.filter;
-        op.filter = (asset: string) => (filter?.(asset) ?? true) && !asset.endsWith('.css');
+        op.filter = decorateWithCSSFilter(op.filter);
       });
       return args;
     },
@@ -61,9 +84,9 @@ function createCSSPreloadFilter() {
  */
 
 export async function loadClientRemotes<T>(name: string, remotes: ThemeRemote[]): Promise<T[]> {
-  const instance = createInstance({
+  const instance = createMFInstance({
     name,
-    remotes: remotes,
+    remotes,
     shared: HOST_RUNTIME_SHARED,
     plugins: [createCSSPreloadFilter() as any],
   });

@@ -9,7 +9,7 @@
     "build:client": "vite build",
     "build:server": "vite build --ssr",
     "build": "npm-run-all -s build:client build:server",
-    "serve": "serve dist -p 8080 -C"
+    "serve": "vite preview"
   },
   "dependencies": {
     "@module-federation/runtime": "^2.9.2",
@@ -23,7 +23,6 @@
     "@myst-theme/federation": "../../../packages/federation",
     "@vitejs/plugin-react": "^6.1.2",
     "npm-run-all": "^4.1.5",
-    "serve": "^14.2.6",
     "vite": "^8.3.3"
   }
 }

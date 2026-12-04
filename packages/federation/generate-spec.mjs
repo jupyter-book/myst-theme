@@ -7,7 +7,22 @@
  *
  * The host and remote are two different sides of the contract. The host consumes code provided by the remote (and, via shared modules, vice-versa). The mechanisms to do this are mostly configured at build-time. The host needs to know *which* remotes to load. This is not known ahead of time, so it is configured at runtime.
  *
- * With SSR, the Vite MF build plugin does not create a global Module Federation runtime that we can use to register remotes. For this reason, we do not use the Module Federation Vite plugin on the host. Instead, we set up a runtime ourselves for simplicity.
+ * This package is in-charge of the contract between extension provider (the extension) and the extension consumer (the host app, myst-theme).
+ *
+ * The information needed by the extension is:
+ *
+ * - Which dependencies are provided by Module Federation (should not be bundled)
+ * - Which version do I need of these deps?
+ *
+ * The information required by the host is:
+ *
+ * - Which dependency should I share with extensions?
+ * - How do you import it?
+ * - What version is it?
+ *
+ * There are additional nuances here because MF supports bidirectional shared resolution, e.g. an extension could provide MyST Theme with the implementation of @myst-theme/providers! But, we do not set up Module Federation to support this — by the time it loads, we've already loaded our main React application.
+ *
+ * It would be possible to build MyST Theme like this, but that's a lot more invasive than only allowing myst-theme to provide these packages for now.
  */
 import pkg from './package.json' with { type: 'json' };
 import { writeFile, readFile, mkdir, access } from 'node:fs/promises';
@@ -73,11 +88,9 @@ export const SHARED_PACKAGES = Array.from(Object.keys(HOST_RUNTIME_SHARED));
 
 
 export type ThemeExtensionV1 = {
-    v1: {
-      renderers?: NodeRenderers;
-    }
+  renderers?: NodeRenderers;
 };
-export type ThemeExtension = ThemeExtensionV1;
+export type ThemeExtension = { v1: ThemeExtensionV1 };
 
 export type PackageJSON = {
   dependencies?: Record<string, string>;

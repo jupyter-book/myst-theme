@@ -4,7 +4,7 @@ import 'thebe-core/dist/lib/thebe-core.css';
 import { getConfig, getCDNUrl } from '~/utils/loaders.server';
 import type {
   SiteLoader,
-  ConfigRemote,
+  ThemeExtensionConfig,
   ThemeRemote,
   ThemeExtensionsMetadata,
 } from '@myst-theme/common';
@@ -54,19 +54,20 @@ export function links(): ReturnType<Route.LinksFunction> {
 }
 
 async function createExtensions(
-  configRemotes: ConfigRemote[],
+  configRemotes: ThemeExtensionConfig[],
   baseURL: string,
 ): Promise<ThemeExtensionsMetadata> {
   const remotes = expandLocalRemotes(configRemotes, {
-    resolver: ({ entry }: ConfigRemote) => {
+    resolver: (entry: string) => {
       if (entry.startsWith('/')) {
         return {
-          hostEntry: getCDNUrl(entry.slice(1)),
+          cdnEntry: getCDNUrl(entry.slice(1)),
           entry: `${baseURL}/_public${entry}`,
         };
       }
     },
   });
+  console.dir({ remotes });
   const remoteStyles = await getRemoteStyles(remotes);
   return {
     remotes,
@@ -81,7 +82,7 @@ export async function loader(): Promise<SiteLoader> {
 
   const configRemotes = (config.options?.extensions ?? [])
     .map(parseExtensionSpec)
-    .filter(Boolean) as ConfigRemote[];
+    .filter(Boolean) as ThemeExtensionConfig[];
   const extensions = await createExtensions(configRemotes, baseURL);
 
   const data = {

@@ -139,7 +139,7 @@ export function getBreadcrumbs(
   return trail;
 }
 
-type UpdateUrl = (url: string) => string;
+export type UpdateUrl = (url: string, props?: { includeBaseUrl?: boolean }) => string;
 
 function updateMdastStaticLinksInplace(mdast: GenericParent, updateUrl: UpdateUrl) {
   // Fix all of the images to point to the CDN
@@ -181,7 +181,7 @@ export function updateSiteManifestStaticLinksInplace(
 ): SiteManifest {
   data.actions?.forEach((action) => {
     if (!action.static) return;
-    action.url = updateUrl(action.url);
+    action.url = updateUrl(action.url, { includeBaseUrl: false });
   });
   // TODO: this needs to be based on the template.yml in the future
   // We have moved logo/logo_dark to options in v1.1.28

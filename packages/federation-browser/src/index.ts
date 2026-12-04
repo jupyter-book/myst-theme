@@ -15,7 +15,7 @@ import { createInstance as createMFInstance } from '@module-federation/runtime';
 import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
 import type { ThemeRemote, ThemeExtensionConfig } from '@myst-theme/common';
 
-type RemoteResolver = (entry: string) => { hostEntry: string; entry: string } | undefined;
+type RemoteResolver = (entry: string) => { cdnEntry: string; entry: string } | undefined;
 
 /**
  * Remotes may be defined relative to the host. To avoid fetching against a route, we directly use the CDN url for SSR.
@@ -42,7 +42,7 @@ export function expandLocalRemotes(
     return {
       name,
       entry,
-      hostEntry: entry,
+      cdnEntry: entry,
       // Allow resolver to clobber defaults
       ...resolved,
       type: 'module',

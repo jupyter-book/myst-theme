@@ -61,7 +61,7 @@ async function createExtensions(
     resolver: (entry: string) => {
       if (entry.startsWith('/')) {
         return {
-          hostEntry: getCDNUrl(entry.slice(1)),
+          cdnEntry: getCDNUrl(entry.slice(1)),
           entry: `${baseURL}/_public${entry}`,
         };
       }

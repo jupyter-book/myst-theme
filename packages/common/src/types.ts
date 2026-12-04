@@ -48,7 +48,7 @@ export type ThemeRemote = {
   name: string;
   entry: string;
   // Fetchable by SSR host
-  hostEntry: string;
+  cdnEntry: string;
   type: 'module';
 };
 

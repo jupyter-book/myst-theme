@@ -86,7 +86,7 @@ export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]>
       const publicEntry = new URL(remote.entry, PLACEHOLDER_ORIGIN);
 
       // Fetchable entry (at SSR time) with a valid origin
-      const cdnEntry = remote.hostEntry;
+      const cdnEntry = remote.cdnEntry;
       const manifestURL = new URL('mf-manifest.json', cdnEntry);
 
       try {
@@ -111,10 +111,10 @@ export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]>
  *
  * @param remotes remote definitions
  */
-function adaptSSRRemotes(remotes: ThemeRemote[]): Omit<ThemeRemote, 'hostEntry'>[] {
+function adaptSSRRemotes(remotes: ThemeRemote[]): Omit<ThemeRemote, 'cdnEntry'>[] {
   return remotes.map((remote) => {
-    const { hostEntry, ...rest } = remote;
-    return { ...rest, entry: hostEntry };
+    const { cdnEntry, ...rest } = remote;
+    return { ...rest, entry: cdnEntry };
   });
 }
 

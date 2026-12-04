@@ -49,7 +49,6 @@ const updateLink: UpdateUrl = (
     rewriteStaticFolder = !!import.meta.env.VITE_BUILD_HTML ||
       process.env.MYST_HIDE_CDN !== undefined,
     includeBaseUrl = true,
-    ...other
   }: LinkRewriteOptions = {},
 ) => {
   if (!url) return url;

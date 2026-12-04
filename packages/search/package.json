@@ -15,8 +15,7 @@
   "sideEffects": false,
   "scripts": {
     "clean": "rm -rf dist",
-    "lint": "eslint \"src/**/*.ts*\" -c ./.eslintrc.cjs",
-
+    "lint": "eslint \"src/**/*.ts*\" -c ./eslint.config.mjs",
     "build:esm": "tsc --project ./tsconfig.json --module Node16 --outDir dist --declaration",
     "build": "npm-run-all -l clean -p build:esm"
   },
@@ -26,5 +25,9 @@
     "myst-frontmatter": "^1.11.0",
     "myst-spec": "^0.0.5",
     "myst-spec-ext": "^1.11.0"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0"
   }
 }

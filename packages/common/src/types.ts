@@ -40,9 +40,9 @@ export type ThemeExtensionConfig = {
  * Resolveable remote expanded from ThemeExtensionConfig.
  *
  * May be passed to browser / Node federated remote loaders.
- * The cdnEntry is used by the server when the remote is defined 
- * relative to the current site. By resolving from the CDN, we 
- * can avoid needing to proxy the public path during SSR 
+ * The cdnEntry is used by the server when the remote is defined
+ * relative to the current site. By resolving from the CDN, we
+ * can avoid needing to proxy the public path during SSR
  */
 export type ThemeRemote = {
   name: string;

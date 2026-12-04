@@ -106,7 +106,7 @@ To load an extension into MyST Theme, first add the build output to the MyST pro
 ```yaml
 project:
   static_files:
-    - src/theme-extension/dist/fancy-note/ # served at /_public/fancy-note/
+    - src/theme-extension/dist/fancy-note/  # served at /_public/fancy-note/
 ```
 
 Then the extension can be added to the site extensions list as `name@/<build-folder>`, e.g. `theme-extension@/fancy-note`. Here, `/` is understood by MyST Theme to be the folder where `project.static_files` puts its files.[^public-slash]

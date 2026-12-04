@@ -8,7 +8,7 @@ import {
   updatePageStaticLinksInplace,
   updateSiteManifestStaticLinksInplace,
   type UpdateUrl,
-} from "@myst-theme/common";
+} from '@myst-theme/common';
 import { redirect } from 'react-router';
 import { responseNoArticle, responseNoSite, getDomainFromRequest } from '@myst-theme/site';
 import type { MystSearchIndex } from '@myst-theme/search';
@@ -38,8 +38,8 @@ export async function getConfig(opts?: LinkRewriteOptions): Promise<SiteManifest
     throw new Error(`No site configuration found at ${url}`);
   }
   const data = (await response.json()) as SiteManifest;
-  return updateSiteManifestStaticLinksInplace(data, (url, props={}) =>
-    updateLink(url, {...opts, ...props,}),
+  return updateSiteManifestStaticLinksInplace(data, (url, props = {}) =>
+    updateLink(url, { ...opts, ...props }),
   );
 }
 
@@ -49,7 +49,7 @@ const updateLink: UpdateUrl = (
     rewriteStaticFolder = !!import.meta.env.VITE_BUILD_HTML ||
       process.env.MYST_HIDE_CDN !== undefined,
     includeBaseUrl = true,
-            ...other
+    ...other
   }: LinkRewriteOptions = {},
 ) => {
   if (!url) return url;

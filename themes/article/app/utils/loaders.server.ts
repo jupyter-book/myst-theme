@@ -8,6 +8,7 @@ import {
   getProject,
   updatePageStaticLinksInplace,
   updateSiteManifestStaticLinksInplace,
+  type UpdateUrl,
 } from '@myst-theme/common';
 import { responseNoArticle, responseNoSite, getDomainFromRequest } from '@myst-theme/site';
 import { slugToUrl } from 'myst-common';
@@ -22,6 +23,7 @@ const BASE_URL = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
 
 interface LinkRewriteOptions {
   rewriteStaticFolder?: boolean;
+  includeBaseUrl?: boolean;
 }
 
 export function getCDNUrl(path: string): string {
@@ -38,13 +40,14 @@ export async function getConfig(opts?: LinkRewriteOptions): Promise<SiteManifest
   return updateSiteManifestStaticLinksInplace(data, (url) => updateLink(url, opts));
 }
 
-function updateLink(
+const updateLink: UpdateUrl = (
   url: string,
   {
     rewriteStaticFolder = !!import.meta.env.VITE_BUILD_HTML ||
       process.env.MYST_HIDE_CDN !== undefined,
+    includeBaseUrl = true,
   }: LinkRewriteOptions = {},
-) {
+) => {
   if (!url) return url;
   try {
     const parsed = new URL(url);
@@ -53,10 +56,11 @@ function updateLink(
     // pass
   }
   if (rewriteStaticFolder) {
-    return `${BASE_URL}_public${url}`;
+    const publicPath = `_public${url}`;
+    return includeBaseUrl ? `${BASE_URL}${publicPath}` : `/${publicPath}`;
   }
   return `${CONTENT_CDN}${url}`;
-}
+};
 
 async function getStaticContent(project?: string, slug?: string): Promise<PageLoader | null> {
   if (!slug) return null;
@@ -106,7 +110,12 @@ export async function getPage(
     if (!loader) throw responseNoArticle();
   }
   const footer = getFooterLinks(config, projectName, slug);
-  return { ...loader, footer, domain: getDomainFromRequest(request), project: projectName };
+  return {
+    ...loader,
+    footer,
+    domain: getDomainFromRequest(request),
+    project: projectName,
+  };
 }
 
 /**

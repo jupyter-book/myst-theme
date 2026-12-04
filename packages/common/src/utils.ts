@@ -139,7 +139,7 @@ export function getBreadcrumbs(
   return trail;
 }
 
-type UpdateUrl = (url: string) => string;
+export type UpdateUrl = (url: string, props?: { includeBaseUrl?: boolean }) => string;
 
 function updateMdastStaticLinksInplace(mdast: GenericParent, updateUrl: UpdateUrl) {
   // Fix all of the images to point to the CDN

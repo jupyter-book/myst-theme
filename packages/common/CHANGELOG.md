@@ -1,5 +1,15 @@
 # @myst-theme/common
 
+## 2.2.0
+
+### Minor Changes
+
+- f16be6b: Add theme extensions
+
+### Patch Changes
+
+- 1ed7a7d: Fix handling of base URL for action links
+
 ## 2.1.1
 
 ## 2.1.0

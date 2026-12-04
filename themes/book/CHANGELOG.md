@@ -1,5 +1,34 @@
 # @myst-theme/book
 
+## 2.2.0
+
+### Minor Changes
+
+- f16be6b: Add theme extensions
+
+### Patch Changes
+
+- 1ed7a7d: Fix handling of base URL for action links
+- 7c96b97: Accept a Plausible script URL in `analytics_plausible`
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [7c96b97]
+  - @myst-theme/federation-browser@0.2.0
+  - @myst-theme/federation-node@0.2.0
+  - @myst-theme/federation@0.2.0
+  - @myst-theme/common@2.2.0
+  - @myst-theme/site@2.2.0
+  - @myst-theme/anywidget@2.2.0
+  - @myst-theme/frontmatter@2.2.0
+  - @myst-theme/icons@2.2.0
+  - @myst-theme/jupyter@2.2.0
+  - @myst-theme/landing-pages@2.2.0
+  - myst-to-react@2.2.0
+  - @myst-theme/providers@2.2.0
+  - @myst-theme/search@2.2.0
+  - @myst-theme/search-minisearch@2.2.0
+  - @myst-theme/styles@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

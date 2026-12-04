@@ -1,5 +1,14 @@
 # @myst-theme/providers
 
+## 2.2.0
+
+### Patch Changes
+
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/search@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

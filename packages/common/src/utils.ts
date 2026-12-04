@@ -181,7 +181,7 @@ export function updateSiteManifestStaticLinksInplace(
 ): SiteManifest {
   data.actions?.forEach((action) => {
     if (!action.static) return;
-    action.url = updateUrl(action.url);
+    action.url = updateUrl(action.url, { includeBaseUrl: false });
   });
   // TODO: this needs to be based on the template.yml in the future
   // We have moved logo/logo_dark to options in v1.1.28

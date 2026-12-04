@@ -27,7 +27,7 @@ export type Heading = {
 };
 
 /**
- * Parsed config extension type 
+ * Parsed config extension type
  *
  * Derived from parsing `<name> @ <entry>`.
  **/

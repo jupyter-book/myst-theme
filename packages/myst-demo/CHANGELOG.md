@@ -1,5 +1,12 @@
 # myst-demo
 
+## 2.2.0
+
+### Patch Changes
+
+- myst-to-react@2.2.0
+  - @myst-theme/providers@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

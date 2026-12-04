@@ -1,5 +1,20 @@
 # @myst-theme/site
 
+## 2.2.0
+
+### Patch Changes
+
+- 7c96b97: Accept a Plausible script URL in `analytics_plausible`
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/diagrams@2.2.0
+  - @myst-theme/frontmatter@2.2.0
+  - myst-demo@2.2.0
+  - myst-to-react@2.2.0
+  - @myst-theme/providers@2.2.0
+  - @myst-theme/search@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

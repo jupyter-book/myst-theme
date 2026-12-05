@@ -230,7 +230,7 @@ export default function App() {
         navigate,
       }; // Inject blocking element to set proper pre-hydration state
 
-  const OutletWithExtensionRenderers = React.useCallback(() => {
+  const OutletWithExtensionRenderers = useCallback(() => {
     const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
     return (
       <NodeRenderersProvider renderers={nextRenderers}>
@@ -239,7 +239,7 @@ export default function App() {
     );
   }, [extensions?.remotes]);
 
-  const OutletWithDefaultRenderers = React.useCallback(() => {
+  const OutletWithDefaultRenderers = useCallback(() => {
     return (
       <NodeRenderersProvider renderers={RENDERERS}>
         <Outlet />

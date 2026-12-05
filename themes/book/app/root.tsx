@@ -15,11 +15,33 @@ import {
   ContentReload,
   SkipTo,
   renderers as defaultRenderers,
+  useTheme,
+  BlockingThemeLoader,
+  DEFAULT_NAV_HEIGHT,
+  Analytics,
 } from '@myst-theme/site';
 export { AppErrorBoundary as ErrorBoundary } from '@myst-theme/site';
 import { createSearch as createMiniSearch } from '@myst-theme/search-minisearch';
-import { Outlet, useLoaderData } from 'react-router';
-import { SearchFactoryProvider, mergeRenderers } from '@myst-theme/providers';
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLoaderData,
+  Link,
+  NavLink,
+  useRouteError,
+  isRouteErrorResponse,
+  useNavigate,
+} from 'react-router';
+import {
+  SearchFactoryProvider,
+  mergeRenderers,
+  ThemeProvider,
+  BaseUrlProvider,
+  SiteProvider,
+} from '@myst-theme/providers';
 import type { NodeRenderers } from '@myst-theme/providers';
 import type { ISearch, MystSearchIndex } from '@myst-theme/search';
 import { SEARCH_ATTRIBUTES_ORDERED } from '@myst-theme/search';
@@ -32,6 +54,8 @@ import type { ThemeExtension } from '@myst-theme/federation';
 
 import { loadClientRemotes, expandLocalRemotes } from '@myst-theme/federation-browser';
 import { getRemoteStyles } from '@myst-theme/federation-node';
+import { useScrollToCellFragment } from 'myst-to-react';
+import classNames from 'classnames';
 
 const RENDERERS: NodeRenderers = mergeRenderers([
   defaultRenderers,
@@ -157,38 +181,6 @@ function NoCSSWarning() {
   );
 }
 
-function AppWithRenderers({ renderers }: { renderers: NodeRenderers }) {
-  const { config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } = useLoaderData<SiteLoader>();
-
-  const searchFactory = useCallback((index: MystSearchIndex) => createSearch(index), []);
-  return (
-    <SearchFactoryProvider factory={searchFactory}>
-      <Document
-        config={config}
-        scripts={STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
-        staticBuild={STATIC_BUILD}
-        baseurl={BASE_URL}
-        renderers={renderers}
-        head={
-          <>
-            <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
-            <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
-          </>
-        }
-      >
-        <SkipTo
-          targets={[
-            { id: 'skip-to-frontmatter', title: 'Skip to article frontmatter' },
-            { id: 'skip-to-article', title: 'Skip to article content' },
-          ]}
-        />
-        <NoCSSWarning />
-        <Outlet />
-      </Document>
-    </SearchFactoryProvider>
-  );
-}
-
 /**
  * Load federated extensions, consume their `renderers` export,
  * and build a merged renderer
@@ -215,19 +207,102 @@ function loadRenderers(remotes: ThemeRemote[]) {
 }
 
 export default function App() {
-  const { extensions } = useLoaderData<SiteLoader>();
+  const { extensions, config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } =
+    useLoaderData<SiteLoader>();
+
+  const searchFactory = useCallback((index: MystSearchIndex) => createSearch(index), []);
+  const [theme, setTheme] = useTheme({
+    useLocalStorage: true,
+  });
+
+  const navigate = useNavigate();
+  useScrollToCellFragment();
+  //TODO:buildcontext-static
+  const links = STATIC_BUILD
+    ? {
+        Link: (props: any) => <Link {...{ ...props, reloadDocument: true }} />,
+        NavLink: (props: any) => <NavLink {...{ ...props, reloadDocument: true }} />,
+      }
+    : {
+        Link: Link as any,
+        NavLink: NavLink as any,
+        navigate,
+      }; // Inject blocking element to set proper pre-hydration state
+
+  const Component = React.useCallback(() => {
+    const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
+    return (
+      <ThemeProvider
+        theme={theme}
+        setTheme={setTheme}
+        renderers={nextRenderers}
+        {...links}
+        top={DEFAULT_NAV_HEIGHT}
+        staticBuild={STATIC_BUILD}
+      >
+        <Outlet />
+      </ThemeProvider>
+    );
+  }, [theme, setTheme, links]);
   return (
-    <>
-      {/* Remote CSS, in the server HTML: no unstyled flash before hydration. */}
-      {extensions?.remoteStyles.map((href) => (
-        <link key={href} rel="stylesheet" href={href} precedence="default" />
-      ))}
-      <React.Suspense fallback={<AppWithRenderers renderers={RENDERERS} />}>
-        {(() => {
-          const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
-          return <AppWithRenderers renderers={nextRenderers} />;
-        })()}
-      </React.Suspense>
-    </>
+    <html lang="en" className={classNames(theme)} style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <Meta />
+        <Links />
+        <Analytics
+          analytics_google={config?.options?.analytics_google}
+          analytics_plausible={config?.options?.analytics_plausible}
+        />
+        <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
+        <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
+        {/* Remote CSS, in the server HTML: no unstyled flash before hydration. */}
+        {extensions?.remoteStyles.map((href) => (
+          <link key={href} rel="stylesheet" href={href} precedence="default" />
+        ))}
+        <BlockingThemeLoader useLocalStorage={true} />
+        <SkipTo
+          targets={[
+            {
+              id: 'skip-to-frontmatter',
+              title: 'Skip to article frontmatter',
+            },
+            {
+              id: 'skip-to-article',
+              title: 'Skip to article content',
+            },
+          ]}
+        />
+        <NoCSSWarning />
+        {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
+      </head>
+      <body className="m-0 bg-myst-bg">
+        <BaseUrlProvider baseurl={BASE_URL}>
+          <SiteProvider config={config}>
+            <SearchFactoryProvider factory={searchFactory}>
+              <React.Suspense
+                fallback={
+                  <ThemeProvider
+                    theme={theme}
+                    setTheme={setTheme}
+                    renderers={RENDERERS}
+                    {...links}
+                    top={DEFAULT_NAV_HEIGHT}
+                    staticBuild={STATIC_BUILD}
+                  >
+                    <Outlet />
+                  </ThemeProvider>
+                }
+              >
+                <Component />{' '}
+              </React.Suspense>
+            </SearchFactoryProvider>
+          </SiteProvider>
+        </BaseUrlProvider>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
   );
 }

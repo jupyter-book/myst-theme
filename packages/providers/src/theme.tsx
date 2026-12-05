@@ -21,6 +21,24 @@ type ThemeContextType = {
 const ThemeContext = React.createContext<ThemeContextType | undefined>(undefined);
 ThemeContext.displayName = 'ThemeContext';
 
+export type ThemeProviderProps = {
+  theme: Theme | null;
+  setTheme: SetThemeType;
+  children: React.ReactNode;
+};
+export type LegacyThemeProviderProps = ThemeProviderProps & {
+  top?: number;
+  staticBuild?: boolean;
+  renderers?: NodeRenderers;
+  Link?: Link;
+  NavLink?: NavLink;
+  navigate?: (to: string) => void;
+};
+
+export function ThemeProvider({ theme, setTheme }: ThemeProviderProps): React.ReactNode;
+/**
+ * @deprecated use IsStaticBuildProvider, NodeRenderersProvider, NavigationProvider, TopSpacingProvider for additional props
+ */
 export function ThemeProvider({
   theme,
   setTheme,
@@ -31,18 +49,19 @@ export function ThemeProvider({
   Link,
   NavLink,
   navigate,
-}: {
-  theme: Theme | null;
-  setTheme: SetThemeType;
-  children: React.ReactNode;
-  // Deprecated:
-  top?: number;
-  staticBuild?: boolean;
-  renderers?: NodeRenderers;
-  Link?: Link;
-  NavLink?: NavLink;
-  navigate?: (to: string) => void;
-}) {
+}: LegacyThemeProviderProps): React.ReactNode;
+
+export function ThemeProvider({
+  theme,
+  setTheme,
+  top,
+  staticBuild,
+  children,
+  renderers,
+  Link,
+  NavLink,
+  navigate,
+}: LegacyThemeProviderProps): React.ReactNode {
   let inner = (
     <ThemeContext.Provider
       value={{

@@ -22,3 +22,10 @@ export function IsStaticBuildProvider({
 export function useIsStaticBuildProvider(): boolean {
   return !!React.useContext(IsStaticBuildContext);
 }
+
+/**
+ * @deprecated use useIsStaticBuildProvider
+ */
+export function useIsStaticBuild(): boolean {
+  return useIsStaticBuildProvider(); 
+}

@@ -33,6 +33,9 @@ import { Error404 } from './Error404.js';
 import { ErrorUnhandled } from './ErrorUnhandled.js';
 import classNames from 'classnames';
 
+/**
+ * @deprecated use individual components
+ */
 export function Document({
   children,
   scripts,
@@ -105,6 +108,9 @@ export function Document({
   );
 }
 
+/**
+ * @deprecated use individual components
+ */
 export function DocumentWithoutProviders({
   children,
   scripts,
@@ -166,6 +172,9 @@ export function DocumentWithoutProviders({
   );
 }
 
+/**
+ * @deprecated use individual components
+ */
 export function App() {
   const { theme, config } = useLoaderData<SiteLoader>();
   return (
@@ -175,6 +184,9 @@ export function App() {
   );
 }
 
+/**
+ * @deprecated use individual components
+ */
 export function AppErrorBoundary() {
   const error = useRouteError();
   return (

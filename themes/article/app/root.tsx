@@ -13,8 +13,10 @@ import {
   Analytics,
   BlockingThemeLoader,
   DEFAULT_NAV_HEIGHT,
+  Error404,
+  ErrorUnhandled,
 } from '@myst-theme/site';
-export { AppErrorBoundary as ErrorBoundary } from '@myst-theme/site';
+
 import {
   Links,
   Meta,
@@ -25,6 +27,8 @@ import {
   Link,
   NavLink,
   useNavigate,
+  useRouteError,
+  isRouteErrorResponse,
 } from 'react-router';
 import type { NodeRenderers } from '@myst-theme/providers';
 import {
@@ -117,6 +121,9 @@ export default function App() {
         <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
         <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
         <BlockingThemeLoader useLocalStorage={true} />
+        {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
+      </head>
+      <body className="m-0 bg-myst-bg">
         <SkipTo
           targets={[
             {
@@ -125,9 +132,6 @@ export default function App() {
             },
           ]}
         />
-        {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
-      </head>
-      <body className="m-0 bg-myst-bg">
         <BaseUrlProvider baseurl={BASE_URL}>
           <SiteProvider config={config}>
             <IsStaticBuildProvider isStaticBuild={STATIC_BUILD}>
@@ -141,6 +145,24 @@ export default function App() {
             </IsStaticBuildProvider>
           </SiteProvider>
         </BaseUrlProvider>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+export function ErrorBoundary() {
+  const error = useRouteError();
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {isRouteErrorResponse(error) ? <Error404 /> : <ErrorUnhandled error={error as any} />}
         <ScrollRestoration />
         <Scripts />
       </body>

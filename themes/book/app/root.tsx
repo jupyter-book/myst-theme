@@ -18,8 +18,9 @@ import {
   BlockingThemeLoader,
   DEFAULT_NAV_HEIGHT,
   Analytics,
+  Error404,
+  ErrorUnhandled,
 } from '@myst-theme/site';
-export { AppErrorBoundary as ErrorBoundary } from '@myst-theme/site';
 import { createSearch as createMiniSearch } from '@myst-theme/search-minisearch';
 import {
   Links,
@@ -31,6 +32,8 @@ import {
   Link,
   NavLink,
   useNavigate,
+  useRouteError,
+  isRouteErrorResponse,
 } from 'react-router';
 import {
   SearchFactoryProvider,
@@ -265,6 +268,9 @@ export default function App() {
           <link key={href} rel="stylesheet" href={href} precedence="default" />
         ))}
         <BlockingThemeLoader useLocalStorage={true} />
+        {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
+      </head>
+      <body className="m-0 bg-myst-bg">
         <SkipTo
           targets={[
             {
@@ -278,9 +284,6 @@ export default function App() {
           ]}
         />
         <NoCSSWarning />
-        {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
-      </head>
-      <body className="m-0 bg-myst-bg">
         <BaseUrlProvider baseurl={BASE_URL}>
           <SiteProvider config={config}>
             <SearchFactoryProvider factory={searchFactory}>
@@ -298,6 +301,24 @@ export default function App() {
             </SearchFactoryProvider>
           </SiteProvider>
         </BaseUrlProvider>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+export function ErrorBoundary() {
+  const error = useRouteError();
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {isRouteErrorResponse(error) ? <Error404 /> : <ErrorUnhandled error={error as any} />}
         <ScrollRestoration />
         <Scripts />
       </body>

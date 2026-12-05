@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 const TopSpacingContext = React.createContext<number | undefined>(undefined);
 
@@ -9,11 +9,7 @@ export function TopSpacingProvider({
   children: React.ReactNode;
   topSpacing?: number;
 }) {
-  return (
-    <TopSpacingContext.Provider value={topSpacing}>
-      {children}
-    </TopSpacingContext.Provider>
-  );
+  return <TopSpacingContext.Provider value={topSpacing}>{children}</TopSpacingContext.Provider>;
 }
 
 // True for `myst build --html` static exports, where Link/NavLink force a

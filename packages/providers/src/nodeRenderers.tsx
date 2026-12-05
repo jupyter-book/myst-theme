@@ -1,13 +1,7 @@
-import React from "react";
-import {
-  validateRenderers,
-  type NodeRenderers,
-  type NodeRenderersValidated,
-} from "./renderers.js";
+import React from 'react';
+import { validateRenderers, type NodeRenderers, type NodeRenderersValidated } from './renderers.js';
 
-const NodeRenderersContext = React.createContext<
-  NodeRenderersValidated | undefined
->(undefined);
+const NodeRenderersContext = React.createContext<NodeRenderersValidated | undefined>(undefined);
 
 export function NodeRenderersProvider({
   children,

@@ -1,14 +1,14 @@
-import type { Route } from "./+types/root";
-import "~/styles/app.css";
-import "thebe-core/dist/lib/thebe-core.css";
-import { getConfig, getCDNUrl } from "~/utils/loaders.server";
+import type { Route } from './+types/root';
+import '~/styles/app.css';
+import 'thebe-core/dist/lib/thebe-core.css';
+import { getConfig, getCDNUrl } from '~/utils/loaders.server';
 import type {
   SiteLoader,
   ThemeExtensionConfig,
   ThemeRemote,
   ThemeExtensionsMetadata,
-} from "@myst-theme/common";
-import { normalizeBaseURL, parseExtensionSpec } from "@myst-theme/common";
+} from '@myst-theme/common';
+import { normalizeBaseURL, parseExtensionSpec } from '@myst-theme/common';
 import {
   Document,
   responseNoSite,
@@ -19,9 +19,9 @@ import {
   BlockingThemeLoader,
   DEFAULT_NAV_HEIGHT,
   Analytics,
-} from "@myst-theme/site";
-export { AppErrorBoundary as ErrorBoundary } from "@myst-theme/site";
-import { createSearch as createMiniSearch } from "@myst-theme/search-minisearch";
+} from '@myst-theme/site';
+export { AppErrorBoundary as ErrorBoundary } from '@myst-theme/site';
+import { createSearch as createMiniSearch } from '@myst-theme/search-minisearch';
 import {
   Links,
   Meta,
@@ -34,7 +34,7 @@ import {
   useRouteError,
   isRouteErrorResponse,
   useNavigate,
-} from "react-router";
+} from 'react-router';
 import {
   SearchFactoryProvider,
   mergeRenderers,
@@ -45,24 +45,21 @@ import {
   NavigationProvider,
   IsStaticBuildProvider,
   TopSpacingProvider,
-} from "@myst-theme/providers";
-import type { NodeRenderers } from "@myst-theme/providers";
-import type { ISearch, MystSearchIndex } from "@myst-theme/search";
-import { SEARCH_ATTRIBUTES_ORDERED } from "@myst-theme/search";
+} from '@myst-theme/providers';
+import type { NodeRenderers } from '@myst-theme/providers';
+import type { ISearch, MystSearchIndex } from '@myst-theme/search';
+import { SEARCH_ATTRIBUTES_ORDERED } from '@myst-theme/search';
 
-import { JUPYTER_RENDERERS } from "@myst-theme/jupyter";
-import { LANDING_PAGE_RENDERERS } from "@myst-theme/landing-pages";
-import { ANY_RENDERERS } from "@myst-theme/anywidget";
-import React, { useCallback } from "react";
-import type { ThemeExtension } from "@myst-theme/federation";
+import { JUPYTER_RENDERERS } from '@myst-theme/jupyter';
+import { LANDING_PAGE_RENDERERS } from '@myst-theme/landing-pages';
+import { ANY_RENDERERS } from '@myst-theme/anywidget';
+import React, { useCallback } from 'react';
+import type { ThemeExtension } from '@myst-theme/federation';
 
-import {
-  loadClientRemotes,
-  expandLocalRemotes,
-} from "@myst-theme/federation-browser";
-import { getRemoteStyles } from "@myst-theme/federation-node";
-import { useScrollToCellFragment } from "myst-to-react";
-import classNames from "classnames";
+import { loadClientRemotes, expandLocalRemotes } from '@myst-theme/federation-browser';
+import { getRemoteStyles } from '@myst-theme/federation-node';
+import { useScrollToCellFragment } from 'myst-to-react';
+import classNames from 'classnames';
 
 const RENDERERS: NodeRenderers = mergeRenderers([
   defaultRenderers,
@@ -74,12 +71,12 @@ const RENDERERS: NodeRenderers = mergeRenderers([
 export function links(): ReturnType<Route.LinksFunction> {
   return [
     {
-      rel: "stylesheet",
-      href: "https://cdn.jsdelivr.net/npm/jupyter-matplotlib@0.11.3/css/mpl_widget.css",
+      rel: 'stylesheet',
+      href: 'https://cdn.jsdelivr.net/npm/jupyter-matplotlib@0.11.3/css/mpl_widget.css',
     },
     {
-      rel: "stylesheet",
-      href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css",
+      rel: 'stylesheet',
+      href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css',
     },
   ];
 }
@@ -90,7 +87,7 @@ async function createExtensions(
 ): Promise<ThemeExtensionsMetadata> {
   const remotes = expandLocalRemotes(configRemotes, {
     resolver: (entry: string) => {
-      if (entry.startsWith("/")) {
+      if (entry.startsWith('/')) {
         return {
           cdnEntry: getCDNUrl(entry.slice(1)),
           entry: `${baseURL}/_public${entry}`,
@@ -107,7 +104,7 @@ async function createExtensions(
 }
 
 export async function loader(): Promise<SiteLoader> {
-  const baseURL = normalizeBaseURL(process.env.BASE_URL ?? "");
+  const baseURL = normalizeBaseURL(process.env.BASE_URL ?? '');
   const config = await getConfig().catch(() => null);
   if (!config) throw responseNoSite();
 
@@ -130,8 +127,8 @@ function createSearch(index: MystSearchIndex): ISearch {
   const options = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     fields: SEARCH_ATTRIBUTES_ORDERED as any as string[],
-    storeFields: ["hierarchy", "content", "url", "type", "id", "position"],
-    idField: "id",
+    storeFields: ['hierarchy', 'content', 'url', 'type', 'id', 'position'],
+    idField: 'id',
     searchOptions: {
       fuzzy: 0.2,
       prefix: true,
@@ -163,26 +160,23 @@ function NoCSSWarning() {
         id="myst-no-css"
         // Use inline styles to ensure styling without stylesheets
         style={{
-          position: "fixed",
-          left: "0px",
-          top: "0px",
-          width: "100%",
-          height: "100vh",
-          fontSize: "4rem",
-          padding: "1rem",
-          color: "black",
-          background: "white",
+          position: 'fixed',
+          left: '0px',
+          top: '0px',
+          width: '100%',
+          height: '100vh',
+          fontSize: '4rem',
+          padding: '1rem',
+          color: 'black',
+          background: 'white',
         }}
         // Opening the modal sets an open attribute, so we need to disable the warning
         suppressHydrationWarning
       >
         <strong>Site not loading correctly?</strong>
         <p>
-          This may be due to an incorrect <code>BASE_URL</code> configuration.
-          See{" "}
-          <a href="https://mystmd.org/guide/deployment#deploy-base-url">
-            the MyST Documentation
-          </a>{" "}
+          This may be due to an incorrect <code>BASE_URL</code> configuration. See{' '}
+          <a href="https://mystmd.org/guide/deployment#deploy-base-url">the MyST Documentation</a>{' '}
           for reference.
         </p>
         <script dangerouslySetInnerHTML={{ __html: CLIENT_THEME_SOURCE }} />
@@ -205,15 +199,12 @@ function loadRenderers(remotes: ThemeRemote[]) {
 
   _loadedRenderers = (
     import.meta.env.SSR
-      ? import("@myst-theme/federation-node").then((mod) =>
-          mod.loadServerRemotes<ThemeExtension>("book-theme", remotes),
+      ? import('@myst-theme/federation-node').then((mod) =>
+          mod.loadServerRemotes<ThemeExtension>('book-theme', remotes),
         )
-      : loadClientRemotes<ThemeExtension>("book-theme", remotes)
+      : loadClientRemotes<ThemeExtension>('book-theme', remotes)
   ).then((loadedRemotes) =>
-    mergeRenderers([
-      RENDERERS,
-      ...loadedRemotes.map((m) => m.v1.renderers).filter((r) => !!r),
-    ]),
+    mergeRenderers([RENDERERS, ...loadedRemotes.map((m) => m.v1.renderers).filter((r) => !!r)]),
   );
 
   return _loadedRenderers;
@@ -223,10 +214,7 @@ export default function App() {
   const { extensions, config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } =
     useLoaderData<SiteLoader>();
 
-  const searchFactory = useCallback(
-    (index: MystSearchIndex) => createSearch(index),
-    [],
-  );
+  const searchFactory = useCallback((index: MystSearchIndex) => createSearch(index), []);
   const [theme, setTheme] = useTheme({
     useLocalStorage: true,
   });
@@ -237,9 +225,7 @@ export default function App() {
   const links = STATIC_BUILD
     ? {
         Link: (props: any) => <Link {...{ ...props, reloadDocument: true }} />,
-        NavLink: (props: any) => (
-          <NavLink {...{ ...props, reloadDocument: true }} />
-        ),
+        NavLink: (props: any) => <NavLink {...{ ...props, reloadDocument: true }} />,
       }
     : {
         Link: Link as any,
@@ -257,11 +243,7 @@ export default function App() {
   }, [extensions?.remotes]);
 
   return (
-    <html
-      lang="en"
-      className={classNames(theme)}
-      style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}
-    >
+    <html lang="en" className={classNames(theme)} style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -271,8 +253,8 @@ export default function App() {
           analytics_google={config?.options?.analytics_google}
           analytics_plausible={config?.options?.analytics_plausible}
         />
-        <link rel="icon" href={`${BASE_URL || ""}/favicon.ico`} />
-        <link rel="stylesheet" href={`${BASE_URL || ""}/myst-theme.css`} />
+        <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
+        <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
         {/* Remote CSS, in the server HTML: no unstyled flash before hydration. */}
         {extensions?.remoteStyles.map((href) => (
           <link key={href} rel="stylesheet" href={href} precedence="default" />
@@ -281,12 +263,12 @@ export default function App() {
         <SkipTo
           targets={[
             {
-              id: "skip-to-frontmatter",
-              title: "Skip to article frontmatter",
+              id: 'skip-to-frontmatter',
+              title: 'Skip to article frontmatter',
             },
             {
-              id: "skip-to-article",
-              title: "Skip to article content",
+              id: 'skip-to-article',
+              title: 'Skip to article content',
             },
           ]}
         />

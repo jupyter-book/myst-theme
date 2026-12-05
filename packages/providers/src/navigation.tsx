@@ -1,8 +1,8 @@
-import React from "react";
+import React from 'react';
 
 export type LinkProps = {
   to: string;
-  prefetch?: "intent" | "render" | "none";
+  prefetch?: 'intent' | 'render' | 'none';
   title?: string;
   className?: string;
   children: React.ReactNode;
@@ -11,7 +11,7 @@ export type LinkProps = {
   target?: string;
 };
 
-export type NavLinkProps = Omit<LinkProps, "className"> & {
+export type NavLinkProps = Omit<LinkProps, 'className'> & {
   className?: string | ((opts: { isActive: boolean }) => string);
 };
 
@@ -28,17 +28,8 @@ function BasicLink({ to, className, children, prefetch, ...props }: LinkProps) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function BasicNavLink({
-  to,
-  className,
-  children,
-  prefetch,
-  ...props
-}: NavLinkProps) {
-  const staticClass =
-    typeof className === "function"
-      ? className({ isActive: false })
-      : className;
+function BasicNavLink({ to, className, children, prefetch, ...props }: NavLinkProps) {
+  const staticClass = typeof className === 'function' ? className({ isActive: false }) : className;
   return (
     <a href={to} className={staticClass} {...props}>
       {children}
@@ -56,9 +47,7 @@ type NavigationContextType = {
   navigate?: (to: string) => void;
 };
 
-const NavigationContext = React.createContext<
-  NavigationContextType | undefined
->(undefined);
+const NavigationContext = React.createContext<NavigationContextType | undefined>(undefined);
 
 export function NavigationProvider({
   children,

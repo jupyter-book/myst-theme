@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 const IsStaticBuildContext = React.createContext<boolean | undefined>(undefined);
 
@@ -10,9 +10,7 @@ export function IsStaticBuildProvider({
   isStaticBuild?: boolean;
 }) {
   return (
-    <IsStaticBuildContext.Provider value={isStaticBuild}>
-      {children}
-    </IsStaticBuildContext.Provider>
+    <IsStaticBuildContext.Provider value={isStaticBuild}>{children}</IsStaticBuildContext.Provider>
   );
 }
 
@@ -27,5 +25,5 @@ export function useIsStaticBuildProvider(): boolean {
  * @deprecated use useIsStaticBuildProvider
  */
 export function useIsStaticBuild(): boolean {
-  return useIsStaticBuildProvider(); 
+  return useIsStaticBuildProvider();
 }

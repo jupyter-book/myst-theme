@@ -1,16 +1,14 @@
-import React from "react";
-import { type NodeRenderers } from "./renderers.js";
-import { Theme } from "@myst-theme/common";
-import { NodeRenderersProvider } from "./nodeRenderers.js";
-import { NavigationProvider, Link, NavLink } from "./navigation.js";
-import { IsStaticBuildProvider } from "./staticBuild.js";
-import { TopSpacingProvider } from "./topSpacing.js";
+import React from 'react';
+import { type NodeRenderers } from './renderers.js';
+import { Theme } from '@myst-theme/common';
+import { NodeRenderersProvider } from './nodeRenderers.js';
+import { NavigationProvider, Link, NavLink } from './navigation.js';
+import { IsStaticBuildProvider } from './staticBuild.js';
+import { TopSpacingProvider } from './topSpacing.js';
 
 export { Theme };
 export function isTheme(value: unknown): value is Theme {
-  return (
-    typeof value === "string" && Object.values(Theme).includes(value as Theme)
-  );
+  return typeof value === 'string' && Object.values(Theme).includes(value as Theme);
 }
 
 type SetThemeType = (theme: Theme) => void;
@@ -20,10 +18,8 @@ type ThemeContextType = {
   setTheme: SetThemeType;
 };
 
-const ThemeContext = React.createContext<ThemeContextType | undefined>(
-  undefined,
-);
-ThemeContext.displayName = "ThemeContext";
+const ThemeContext = React.createContext<ThemeContextType | undefined>(undefined);
+ThemeContext.displayName = 'ThemeContext';
 
 export function ThemeProvider({
   theme,
@@ -59,11 +55,7 @@ export function ThemeProvider({
   );
 
   if (renderers !== undefined) {
-    inner = (
-      <NodeRenderersProvider renderers={renderers}>
-        {inner}
-      </NodeRenderersProvider>
-    );
+    inner = <NodeRenderersProvider renderers={renderers}>{inner}</NodeRenderersProvider>;
   }
   if (Link !== undefined || NavLink !== undefined || navigate !== undefined) {
     inner = (
@@ -73,18 +65,10 @@ export function ThemeProvider({
     );
   }
   if (staticBuild !== undefined) {
-    inner = (
-      <IsStaticBuildProvider isStaticBuild={staticBuild}>
-        {inner}
-      </IsStaticBuildProvider>
-    );
+    inner = <IsStaticBuildProvider isStaticBuild={staticBuild}>{inner}</IsStaticBuildProvider>;
   }
   if (top !== undefined) {
-    inner = (
-      <TopSpacingProvider topSpacing={top}>
-        {inner}
-      </TopSpacingProvider>
-    );
+    inner = <TopSpacingProvider topSpacing={top}>{inner}</TopSpacingProvider>;
   }
   return inner;
 }
@@ -92,7 +76,7 @@ export function ThemeProvider({
 export function useThemeSwitcher() {
   const context = React.useContext(ThemeContext);
   if (context === undefined) {
-    const error = "useThemeSwitcher should be used within a ThemeProvider";
+    const error = 'useThemeSwitcher should be used within a ThemeProvider';
     const throwError = () => {
       throw new Error(error);
     };

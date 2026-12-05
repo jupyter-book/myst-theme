@@ -10,7 +10,6 @@ import type {
 } from '@myst-theme/common';
 import { normalizeBaseURL, parseExtensionSpec } from '@myst-theme/common';
 import {
-  Document,
   responseNoSite,
   ContentReload,
   SkipTo,
@@ -31,8 +30,6 @@ import {
   useLoaderData,
   Link,
   NavLink,
-  useRouteError,
-  isRouteErrorResponse,
   useNavigate,
 } from 'react-router';
 import {
@@ -233,7 +230,7 @@ export default function App() {
         navigate,
       }; // Inject blocking element to set proper pre-hydration state
 
-  const DefaultOutlet = React.useCallback(() => {
+  const OutletWithExtensionRenderers = React.useCallback(() => {
     const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
     return (
       <NodeRenderersProvider renderers={nextRenderers}>
@@ -241,6 +238,14 @@ export default function App() {
       </NodeRenderersProvider>
     );
   }, [extensions?.remotes]);
+
+  const OutletWithDefaultRenderers = React.useCallback(() => {
+    return (
+      <NodeRenderersProvider renderers={RENDERERS}>
+        <Outlet />
+      </NodeRenderersProvider>
+    );
+  }, []);
 
   return (
     <html lang="en" className={classNames(theme)} style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}>
@@ -283,10 +288,8 @@ export default function App() {
                 <NavigationProvider {...links}>
                   <TopSpacingProvider topSpacing={DEFAULT_NAV_HEIGHT}>
                     <ThemeProvider theme={theme} setTheme={setTheme}>
-                      <React.Suspense fallback={<DefaultOutlet />}>
-                        <NodeRenderersProvider renderers={RENDERERS}>
-                          <Outlet />
-                        </NodeRenderersProvider>
+                      <React.Suspense fallback={<OutletWithDefaultRenderers />}>
+                        <OutletWithExtensionRenderers />
                       </React.Suspense>
                     </ThemeProvider>
                   </TopSpacingProvider>

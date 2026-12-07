@@ -4,7 +4,7 @@ import {
   LinkIcon,
   ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
-import { isExternalUrl, useLinkProvider, useSiteManifest } from '@myst-theme/providers';
+import { isExternalUrl, useNavigationProvider, useSiteManifest } from '@myst-theme/providers';
 import type { SiteManifest } from 'myst-config';
 import type { NodeRenderer, NodeRenderers } from '@myst-theme/providers';
 import { HoverPopover, LinkCard } from '../components/index.js';

@@ -2,7 +2,7 @@ import type { CrossReference } from 'myst-spec';
 import type { PageLoader } from '@myst-theme/common';
 import { MYST_SPEC_VERSION } from '@myst-theme/common';
 import {
-  useLinkProvider,
+  useNavigationProvider,
   useReferences,
   XRefProvider,
   useXRefState,

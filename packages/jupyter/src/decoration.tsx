@@ -8,7 +8,7 @@ import {
   ArticleStatusBadge,
 } from './controls/ArticleCellControls.js';
 import { JupyterIcon } from '@scienceicons/react/24/solid';
-import { useLinkProvider, useThemeTop, useXRefState, withBaseurl } from '@myst-theme/providers';
+import { useNavigationProvider, useThemeTop, useXRefState, withBaseurl } from '@myst-theme/providers';
 import { useComputeOptions } from './providers.js';
 
 const PlaceholderContext = React.createContext<{ placeholder?: GenericNode }>({});

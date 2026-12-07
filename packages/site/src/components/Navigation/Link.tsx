@@ -1,8 +1,7 @@
 import React from 'react';
 import {
   isExternalUrl,
-  useLinkProvider,
-  useNavLinkProvider,
+  useNavigationProvider,
   useSiteManifest,
 } from '@myst-theme/providers';
 

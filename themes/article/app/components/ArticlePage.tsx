@@ -7,7 +7,7 @@ import type { SiteManifest } from 'myst-config';
 import {
   ArticleProvider,
   useGridSystemProvider,
-  useLinkProvider,
+  useNavigationProvider,
   useSiteManifest,
 } from '@myst-theme/providers';
 import classNames from 'classnames';

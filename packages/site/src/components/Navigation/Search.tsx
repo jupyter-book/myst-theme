@@ -6,29 +6,34 @@ import {
   useCallback,
   useRef,
   forwardRef,
-} from 'react';
-import type { KeyboardEventHandler, Dispatch, SetStateAction, FormEvent, MouseEvent } from 'react';
+} from "react";
+import type {
+  KeyboardEventHandler,
+  Dispatch,
+  SetStateAction,
+  FormEvent,
+  MouseEvent,
+} from "react";
 import {
   ArrowTurnDownLeftIcon,
   MagnifyingGlassIcon,
   HashtagIcon,
   Bars3BottomLeftIcon,
   XCircleIcon,
-} from '@heroicons/react/24/solid';
-import { DocumentIcon } from '@heroicons/react/24/outline';
-import classNames from 'classnames';
-import * as Dialog from '@radix-ui/react-dialog';
-import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
-import type { RankedSearchResult, HeadingLevel } from '@myst-theme/search';
-import { SPACE_OR_PUNCTUATION, rankResults } from '@myst-theme/search';
+} from "@heroicons/react/24/solid";
+import { DocumentIcon } from "@heroicons/react/24/outline";
+import classNames from "classnames";
+import * as Dialog from "@radix-ui/react-dialog";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
+import type { RankedSearchResult, HeadingLevel } from "@myst-theme/search";
+import { SPACE_OR_PUNCTUATION, rankResults } from "@myst-theme/search";
 import {
   useThemeTop,
   useSearchFactory,
-  useLinkProvider,
-  useBaseurl,
   useNavigationProvider,
-} from '@myst-theme/providers';
-import type { MystSearchIndex } from 'myst-spec-ext';
+  useBaseurl,
+} from "@myst-theme/providers";
+import type { MystSearchIndex } from "myst-spec-ext";
 
 /**
  * Shim for string.matchAll
@@ -76,8 +81,8 @@ function MarkedText({
   tokens.push(text.slice(start));
 
   // Build RegExp matching all highlight matches
-  const allTerms = matches.join('|');
-  const pattern = new RegExp(`^(${allTerms})`, 'i'); // Match prefix and total pattern, case-insensitively
+  const allTerms = matches.join("|");
+  const pattern = new RegExp(`^(${allTerms})`, "i"); // Match prefix and total pattern, case-insensitively
   const renderToken = (token: string) =>
     pattern.test(token) ? (
       <>
@@ -100,7 +105,8 @@ function MarkedText({
     let numChars = 0;
     for (
       lastIndex = firstIndex + 1;
-      lastIndex < tokens.length - 1 && numChars + tokens[lastIndex].length <= limit;
+      lastIndex < tokens.length - 1 &&
+      numChars + tokens[lastIndex].length <= limit;
       lastIndex++
     ) {
       numChars += tokens[lastIndex].length;
@@ -112,7 +118,9 @@ function MarkedText({
   } else {
     const firstRenderer = renderToken(tokens[firstIndex]);
     const remainingTokens = tokens.slice(firstIndex + 1, lastIndex);
-    const remainingRenderers = remainingTokens.map((token) => renderToken(token));
+    const remainingRenderers = remainingTokens.map((token) =>
+      renderToken(token),
+    );
 
     return (
       <span
@@ -122,8 +130,8 @@ function MarkedText({
             "before:content-['..._']": hasLimit,
             "after:content-['_...']": hasLimit,
           },
-          'truncate',
-          'w-full',
+          "truncate",
+          "w-full",
         )}
       >
         {firstRenderer}
@@ -137,11 +145,12 @@ function MarkedText({
  * Return true if the client is a Mac, false if not, or undefined if running on the server
  */
 function isMac(): boolean | undefined {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return undefined;
   } else {
     const hostIsMac = /mac/i.test(
-      (window.navigator as any).userAgentData?.platform ?? window.navigator.userAgent,
+      (window.navigator as any).userAgentData?.platform ??
+        window.navigator.userAgent,
     );
     return hostIsMac;
   }
@@ -177,9 +186,9 @@ function SearchShortcut() {
     >
       <kbd
         className={classNames(
-          'px-2 py-1 border border-myst-border-strong rounded-md',
-          'shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08)] dark:shadow-none',
-          'hide-mac',
+          "px-2 py-1 border border-myst-border-strong rounded-md",
+          "shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08)] dark:shadow-none",
+          "hide-mac",
           { hidden: hostIsMac === true },
           { block: hostIsMac === false },
         )}
@@ -188,9 +197,9 @@ function SearchShortcut() {
       </kbd>
       <kbd
         className={classNames(
-          'px-2 py-1 border border-myst-border-strong rounded-md',
-          'shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08)] dark:shadow-none',
-          'show-mac',
+          "px-2 py-1 border border-myst-border-strong rounded-md",
+          "shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08)] dark:shadow-none",
+          "show-mac",
           { hidden: hostIsMac === false },
           { block: hostIsMac === true },
         )}
@@ -223,35 +232,47 @@ function SearchResultItem({
   // Render the icon
   const iconProps = useMemo(() => {
     return {
-      className: 'myst-search-result-icon inline-block w-6 mx-2 shrink-0',
+      className: "myst-search-result-icon inline-block w-6 mx-2 shrink-0",
     };
   }, []);
   const iconRenderer = createElement(
-    type === 'lvl1' ? DocumentIcon : type === 'content' ? Bars3BottomLeftIcon : HashtagIcon,
+    type === "lvl1"
+      ? DocumentIcon
+      : type === "content"
+        ? Bars3BottomLeftIcon
+        : HashtagIcon,
     iconProps,
   );
 
   // Generic "this document matched"
-  const title = result.type === 'content' ? result['content'] : hierarchy[type as HeadingLevel]!;
-  const matches = useMemo(() => queries.flatMap((query) => Object.keys(query.matches)), [queries]);
+  const title =
+    result.type === "content"
+      ? result["content"]
+      : hierarchy[type as HeadingLevel]!;
+  const matches = useMemo(
+    () => queries.flatMap((query) => Object.keys(query.matches)),
+    [queries],
+  );
 
   // Render the title, i.e. content or heading
   const titleRenderer = (
     <MarkedText
       text={title}
       matches={matches}
-      limit={type === 'content' ? charLimit : undefined}
+      limit={type === "content" ? charLimit : undefined}
       className="myst-search-result-highlight text-sm"
     />
   );
 
   // Render the context i.e. file name
   let contextRenderer;
-  if (result.type === 'lvl1') {
+  if (result.type === "lvl1") {
     contextRenderer = undefined;
   } else {
     const contextName = result.hierarchy.lvl1!;
-    contextRenderer = <MarkedText text={contextName} matches={matches} className="text-xs" />;
+    contextRenderer = (
+      <MarkedText text={contextName} matches={matches} className="text-xs" />
+    );
   }
 
   const enterIconRenderer = (
@@ -317,7 +338,7 @@ function SearchResults({
   const activeDescendent = useMemo(() => {
     const item = itemsRef.current[selectedIndex];
     if (!item) {
-      return '';
+      return "";
     } else {
       return item.id;
     }
@@ -326,13 +347,15 @@ function SearchResults({
   // If the select item changes, bring it into view
   useEffect(() => {
     const item = itemsRef.current[selectedIndex];
-    item?.scrollIntoView({ block: 'nearest' });
+    item?.scrollIntoView({ block: "nearest" });
   }, [selectedIndex]);
 
   // Handle mouse movement events that set the current hovered element
   const handleMouseMove = useCallback(
     (event: MouseEvent<HTMLLIElement>) => {
-      const index = parseInt((event.currentTarget as HTMLLIElement).dataset.index!);
+      const index = parseInt(
+        (event.currentTarget as HTMLLIElement).dataset.index!,
+      );
       onHoverSelect(index);
     },
     [onHoverSelect],
@@ -350,7 +373,7 @@ function SearchResults({
           aria-orientation="vertical"
           // Track focused item
           aria-activedescendant={activeDescendent}
-          className={classNames('flex flex-col gap-y-2 px-1', className)}
+          className={classNames("flex flex-col gap-y-2 px-1", className)}
         >
           {searchResults.map((result, index) => (
             <li
@@ -367,7 +390,11 @@ function SearchResults({
               // Trigger selection on movement, so that scrolling doesn't trigger handler
               onMouseMove={handleMouseMove}
             >
-              <SearchResultItem result={result} closeSearch={closeSearch} charLimit={charLimit} />
+              <SearchResultItem
+                result={result}
+                closeSearch={closeSearch}
+                charLimit={charLimit}
+              />
             </li>
           ))}
         </ul>
@@ -382,7 +409,7 @@ function SearchResults({
  * Build search implementation by requesting search index from server
  */
 function useSearch() {
-  const baseURL = useBaseurl() ?? '';
+  const baseURL = useBaseurl() ?? "";
   const [data, setData] = useState<MystSearchIndex | null>(null);
   const [enabled, setEnabled] = useState(true);
   // Load index when this component is required
@@ -394,11 +421,11 @@ function useSearch() {
       try {
         response = await fetch(`${baseURL}/myst.search.json`);
       } catch (err) {
-        console.error('Unable to fetch search data');
+        console.error("Unable to fetch search data");
         return;
       }
       if (!response.ok) {
-        console.error('Unable to fetch search data');
+        console.error("Unable to fetch search data");
         return;
       }
       setData(await response.json());
@@ -446,7 +473,7 @@ function SearchForm({
   setSelectedIndex,
   closeSearch,
 }: SearchFormProps) {
-  const [query, setQuery] = useState<string>('');
+  const [query, setQuery] = useState<string>("");
   const { search: doSearch, enabled } = useSearch();
 
   // Debounce user input
@@ -458,7 +485,10 @@ function SearchForm({
             rawResults &&
               rankResults(rawResults)
                 // Filter duplicates by URL
-                .filter((result, index, array) => result.url !== array[index - 1]?.url),
+                .filter(
+                  (result, index, array) =>
+                    result.url !== array[index - 1]?.url,
+                ),
           );
         });
       }
@@ -466,15 +496,20 @@ function SearchForm({
     return () => clearTimeout(timeoutId);
   }, [doSearch, query, debounceTime]);
   // Handle user input
-  const handleSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-  }, []);
+  const handleSearchChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setQuery(event.target.value);
+    },
+    [],
+  );
   // Handle item selection
   const { navigate } = useNavigationProvider();
   const baseurl = useBaseurl();
 
   // Handle item selection and navigation
-  const handleSearchKeyPress = useCallback<KeyboardEventHandler<HTMLInputElement>>(
+  const handleSearchKeyPress = useCallback<
+    KeyboardEventHandler<HTMLInputElement>
+  >(
     (event) => {
       // Ignore modifiers
       if (event.ctrlKey || event.altKey || event.shiftKey) {
@@ -485,7 +520,7 @@ function SearchForm({
       }
 
       // Item selection
-      if (event.key === 'Enter') {
+      if (event.key === "Enter") {
         event.preventDefault();
 
         const url = searchResults[selectedIndex]?.url;
@@ -495,14 +530,16 @@ function SearchForm({
         }
       }
       // Item navigation
-      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
 
-        if (event.key === 'ArrowUp') {
+        if (event.key === "ArrowUp") {
           setSelectedIndex(selectedIndex > 0 ? selectedIndex - 1 : 0);
         } else {
           setSelectedIndex(
-            selectedIndex < searchResults.length - 1 ? selectedIndex + 1 : searchResults.length - 1,
+            selectedIndex < searchResults.length - 1
+              ? selectedIndex + 1
+              : searchResults.length - 1,
           );
         }
       }
@@ -527,12 +564,12 @@ function SearchForm({
             disabled={!enabled}
             autoCapitalize="false"
             className={classNames(
-              'myst-search-input block flex-grow p-2 ps-10 placeholder-myst-text-tertiary',
-              'border border-myst-border-strong',
-              'rounded-lg bg-myst-bg-secondary dark:bg-myst-surface-hover',
-              'focus:ring-myst-focus-ring',
-              'focus:border-myst-focus-ring',
-              { 'border-myst-error': !enabled },
+              "myst-search-input block flex-grow p-2 ps-10 placeholder-myst-text-tertiary",
+              "border border-myst-border-strong",
+              "rounded-lg bg-myst-bg-secondary dark:bg-myst-surface-hover",
+              "focus:ring-myst-focus-ring",
+              "focus:border-myst-focus-ring",
+              { "border-myst-error": !enabled },
             )}
             id={searchInputID}
             aria-labelledby={searchLabelID}
@@ -572,27 +609,29 @@ const SearchPlaceholderButton = forwardRef<
   // This is because radix has a bug where it'll try pointing to a non-existent element
   // if the dialog isn't open, so that's the logic we test below.
   // ref: https://github.com/radix-ui/primitives/issues/3560
-  const { 'aria-controls': ariaControls, ...restProps } = props;
+  const { "aria-controls": ariaControls, ...restProps } = props;
   return (
     <button
       {...restProps}
-      aria-controls={restProps['aria-expanded'] ? ariaControls : undefined}
+      aria-controls={restProps["aria-expanded"] ? ariaControls : undefined}
       className={classNames(
-        'myst-search-bar',
+        "myst-search-bar",
         className,
-        'flex items-center h-10 aspect-square sm:w-64 text-left text-myst-text-secondary',
-        'border border-myst-border-strong',
-        'rounded-lg bg-myst-bg-secondary dark:bg-myst-surface-hover',
+        "flex items-center h-10 aspect-square sm:w-64 text-left text-myst-text-secondary",
+        "border border-myst-border-strong",
+        "rounded-lg bg-myst-bg-secondary dark:bg-myst-surface-hover",
         {
-          'myst-search-bar-disabled hover:ring-myst-focus-ring': !disabled,
-          'hover:border-myst-focus-ring': !disabled,
+          "myst-search-bar-disabled hover:ring-myst-focus-ring": !disabled,
+          "hover:border-myst-focus-ring": !disabled,
         },
       )}
       disabled={!!disabled}
       ref={ref}
     >
       <MagnifyingGlassIcon className="p-2.5 h-10 w-10 aspect-square" />
-      <span className="myst-search-text-placeholder hidden sm:block grow">Search</span>
+      <span className="myst-search-text-placeholder hidden sm:block grow">
+        Search
+      </span>
       <SearchShortcut />
     </button>
   );
@@ -607,7 +646,9 @@ export interface SearchProps {
  */
 export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
   const [open, setOpen] = useState(false);
-  const [searchResults, setSearchResults] = useState<RankedSearchResult[] | undefined>();
+  const [searchResults, setSearchResults] = useState<
+    RankedSearchResult[] | undefined
+  >();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const top = useThemeTop();
 
@@ -621,7 +662,7 @@ export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
 
   // Trigger modal on keypress
   const handleDocumentKeyPress = useCallback((event: KeyboardEvent) => {
-    if (event.key === 'k' && (isMac() ? event.metaKey : event.ctrlKey)) {
+    if (event.key === "k" && (isMac() ? event.metaKey : event.ctrlKey)) {
       setOpen(true);
       event.preventDefault();
     }
@@ -630,11 +671,11 @@ export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
   // Mount the document event handlers
   useEffect(() => {
     // attach the event listener
-    document.addEventListener('keydown', handleDocumentKeyPress);
+    document.addEventListener("keydown", handleDocumentKeyPress);
 
     // remove the event listener
     return () => {
-      document.removeEventListener('keydown', handleDocumentKeyPress);
+      document.removeEventListener("keydown", handleDocumentKeyPress);
     };
   }, [handleDocumentKeyPress]);
 
@@ -651,8 +692,8 @@ export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
           // Store state as CSS variables so that we can set the style with tailwind variants
           style={
             {
-              '--content-top': `${top}px`,
-              '--content-max-height': `calc(90vh - var(--content-top))`,
+              "--content-top": `${top}px`,
+              "--content-max-height": `calc(90vh - var(--content-top))`,
             } as React.CSSProperties
           }
         >
@@ -661,7 +702,8 @@ export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
           </VisuallyHidden.Root>
           <VisuallyHidden.Root asChild>
             <Dialog.Description>
-              Search articles and their contents using fuzzy-search and prefix-matching
+              Search articles and their contents using fuzzy-search and
+              prefix-matching
             </Dialog.Description>
           </VisuallyHidden.Root>
           <SearchForm

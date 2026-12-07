@@ -9,7 +9,7 @@ import { ThemeButton } from './ThemeButton.js';
 import { Search } from './Search.js';
 import {
   isExternalUrl,
-  useNavLinkProvider,
+  useNavigationProvider,
   useNavOpen,
   useSiteManifest,
 } from '@myst-theme/providers';

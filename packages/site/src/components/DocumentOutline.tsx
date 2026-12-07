@@ -1,4 +1,4 @@
-import { useNavLinkProvider, useSiteManifest, useThemeTop } from '@myst-theme/providers';
+import { useNavigationProvider, useSiteManifest, useThemeTop } from '@myst-theme/providers';
 import { useNavigation } from 'react-router';
 import classNames from 'classnames';
 import throttle from 'lodash.throttle';

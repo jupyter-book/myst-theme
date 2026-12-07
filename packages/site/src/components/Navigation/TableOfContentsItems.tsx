@@ -90,7 +90,7 @@ function LinkItem({
   heading: NestedHeading;
   onClick?: () => void;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const NavLink = useNavLinkProvider();
   const [, setOpen] = useNavOpen();
   // Render external URL

@@ -43,7 +43,7 @@ export function OutputDecoration({
 }) {
   const { kind } = useCellExecution(outputId);
   const compute = useComputeOptions();
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const top = useThemeTop();
   const { inCrossRef } = useXRefState();
   const showComputeControls =

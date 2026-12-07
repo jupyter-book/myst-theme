@@ -218,7 +218,7 @@ function SearchResultItem({
   closeSearch?: () => void;
 }) {
   const { hierarchy, type, url, queries } = result;
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
 
   // Render the icon
   const iconProps = useMemo(() => {

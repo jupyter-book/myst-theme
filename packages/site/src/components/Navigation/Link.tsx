@@ -21,7 +21,7 @@ export function ExternalOrInternalLink({
   onClick?: () => void;
   prefetch?: 'intent' | 'render' | 'none';
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const NavLink = useNavLinkProvider();
   const config = useSiteManifest();
   const staticClass = typeof className === 'function' ? className({ isActive: false }) : className;

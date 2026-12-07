@@ -154,7 +154,7 @@ export function CrossReferenceHover({
   className?: string;
   children: React.ReactNode;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const parent = useXRefState();
   const remoteBaseUrl = remoteBaseUrlIn ?? parent.remoteBaseUrl;
   const remote = !!remoteBaseUrl || parent.remote || remoteIn;

@@ -28,7 +28,7 @@ export function ArticlePage({ article }: { article: PageLoader }) {
     ...siteDesign,
     ...pageDesign,
   };
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const compute = useComputeOptions();
   const project = projects?.[0];
   const isIndex = article.slug === project?.index;

@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import type { FooterLinks, NavigationLink } from '@myst-theme/common';
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 
 export const FooterLink = ({
   title,
@@ -10,7 +10,7 @@ export const FooterLink = ({
   group,
   right,
 }: NavigationLink & { right?: boolean }) => {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const linkText = short_title || title;
   return (
     <Link

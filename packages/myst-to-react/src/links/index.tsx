@@ -35,7 +35,7 @@ function InternalLink({
   children: React.ReactNode;
   className?: string;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const site = useSiteManifest();
   const page = getPageInfo(site, url);
   const skipPreview = !page || (!page.description && !page.thumbnail);

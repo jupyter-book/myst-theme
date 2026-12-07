@@ -487,7 +487,7 @@ export const DocumentOutline = ({
 
 export function SupportingDocuments() {
   const { projects } = useSiteManifest() ?? {};
-  const NavLink = useNavLinkProvider();
+  const { NavLink } = useNavigationProvider();
   const pages = projects?.[0]?.pages;
   if (!pages || pages.length === 0) return null;
   return (

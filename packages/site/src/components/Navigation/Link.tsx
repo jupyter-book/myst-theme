@@ -22,7 +22,7 @@ export function ExternalOrInternalLink({
   prefetch?: 'intent' | 'render' | 'none';
 }) {
   const { Link } = useNavigationProvider();
-  const NavLink = useNavLinkProvider();
+  const { NavLink } = useNavigationProvider();
   const config = useSiteManifest();
   const staticClass = typeof className === 'function' ? className({ isActive: false }) : className;
   if (isExternalUrl(to, config?.options?.internal_domains)) {

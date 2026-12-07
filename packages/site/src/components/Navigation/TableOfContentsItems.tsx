@@ -91,7 +91,7 @@ function LinkItem({
   onClick?: () => void;
 }) {
   const { Link } = useNavigationProvider();
-  const NavLink = useNavLinkProvider();
+  const { NavLink } = useNavigationProvider();
   const [, setOpen] = useNavOpen();
   // Render external URL
   const config = useSiteManifest();

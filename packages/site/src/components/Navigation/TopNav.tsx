@@ -21,7 +21,7 @@ import { ExternalOrInternalLink } from './Link.js';
 export const DEFAULT_NAV_HEIGHT = 60;
 
 export function NavItem({ item }: { item: SiteNavItem }) {
-  const NavLink = useNavLinkProvider();
+  const { NavLink } = useNavigationProvider();
   const config = useSiteManifest();
   if (!('children' in item)) {
     return (

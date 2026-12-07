@@ -26,7 +26,7 @@ import {
   useSearchFactory,
   useLinkProvider,
   useBaseurl,
-  useNavigateProvider,
+  useNavigationProvider,
 } from '@myst-theme/providers';
 import type { MystSearchIndex } from 'myst-spec-ext';
 
@@ -222,7 +222,9 @@ function SearchResultItem({
 
   // Render the icon
   const iconProps = useMemo(() => {
-    return { className: 'myst-search-result-icon inline-block w-6 mx-2 shrink-0' };
+    return {
+      className: 'myst-search-result-icon inline-block w-6 mx-2 shrink-0',
+    };
   }, []);
   const iconRenderer = createElement(
     type === 'lvl1' ? DocumentIcon : type === 'content' ? Bars3BottomLeftIcon : HashtagIcon,
@@ -468,7 +470,7 @@ function SearchForm({
     setQuery(event.target.value);
   }, []);
   // Handle item selection
-  const navigate = useNavigateProvider();
+  const { navigate } = useNavigationProvider();
   const baseurl = useBaseurl();
 
   // Handle item selection and navigation

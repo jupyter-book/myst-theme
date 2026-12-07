@@ -3,7 +3,7 @@ import {
   ArticleProvider,
   useProjectManifest,
   useSiteManifest,
-  useThemeTop,
+  useTopSpacingProvider,
   useMediaQuery,
 } from '@myst-theme/providers';
 import {
@@ -63,7 +63,7 @@ export const ArticlePage = React.memo(function ({
 }) {
   const manifest = useProjectManifest();
   const compute = useComputeOptions();
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
 
   const pageDesign: TemplateOptions = (article.frontmatter as any)?.site ?? {};
   const siteManifest = useSiteManifest();

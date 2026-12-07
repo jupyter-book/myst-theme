@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  isExternalUrl,
-  useNavigationProvider,
-  useSiteManifest,
-} from '@myst-theme/providers';
+import { isExternalUrl, useNavigationProvider, useSiteManifest } from '@myst-theme/providers';
 
 export function ExternalOrInternalLink({
   to,

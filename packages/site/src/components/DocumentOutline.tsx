@@ -1,4 +1,8 @@
-import { useNavigationProvider, useSiteManifest, useThemeTop } from '@myst-theme/providers';
+import {
+  useNavigationProvider,
+  useSiteManifest,
+  useTopSpacingProvider,
+} from '@myst-theme/providers';
 import { useNavigation } from 'react-router';
 import classNames from 'classnames';
 import throttle from 'lodash.throttle';
@@ -204,7 +208,7 @@ const useIntersectionObserver = (elements: Element[], options?: Record<string, a
  * Keep track of which headers are visible, and which header is active
  */
 export function useHeaders(selector: string, maxdepth: number) {
-  const topOffset = useThemeTop();
+  const topOffset = useTopSpacingProvider();
   if (!onClient) return { activeId: '', headings: [] };
   // Keep track of main manually for now
   const mainElementRef = useRef<HTMLElement | null>(null);

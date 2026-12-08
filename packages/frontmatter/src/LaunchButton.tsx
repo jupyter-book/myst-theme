@@ -601,7 +601,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
         name="environment"
         className="flex flex-col gap-4"
         defaultValue={urls[0]}
-        aria-label="View density"
+        aria-label="Preferred compute environment"
       >
         {urls.map((url, index) => {
           return (

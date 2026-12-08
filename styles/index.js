@@ -28,6 +28,8 @@ const themeExtensions = {
     'myst-active-surface': 'var(--myst-color-active-surface)',
     'myst-primary': 'var(--myst-color-primary)',
     'myst-primary-hover': 'var(--myst-color-primary-hover)',
+    'myst-secondary': 'var(--myst-color-secondary)',
+    'myst-secondary-hover': 'var(--myst-color-secondary-hover)',
     'myst-focus-ring': 'var(--myst-color-focus-ring)',
     'myst-focus-outline': 'var(--myst-color-focus-outline)',
     'myst-accent-text': 'var(--myst-color-accent-text)',

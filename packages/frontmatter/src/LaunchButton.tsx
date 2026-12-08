@@ -588,11 +588,11 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
     }
 
     const data = Object.fromEntries(new FormData(form) as any);
-    const rawBaseUrl = data.url;
+    const rawBaseUrl = data.environment;
     if (!rawBaseUrl) {
       return;
     }
-    const baseUrl = ensureBasename(data.environment);
+    const baseUrl = ensureBasename(rawBaseUrl);
     return makeBinderURL({ ...(props.thebe.binder ?? {}), url: baseUrl }, props.location);
   }, [formRef, props.location, props.thebe.binder]);
 
@@ -620,11 +620,11 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
     }
   }, [buildLink, urlRef]);
 
-  const makeLabel = (url: string) => {
+  const makeSimpleValue = (url: string) => {
     const withoutScheme = url.replace(/^https?:\/\//, '');
     const uri = new URL(url);
     if (uri.pathname === '/') {
-      return withoutScheme.replace(/.*\/$/, '');
+      return withoutScheme.replace(/\/$/, '');
     } else {
       return withoutScheme;
     }
@@ -648,13 +648,13 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
               <span className="flex flex-col h-full justify-center p-2 bg-myst-bg-secondary">
                 <RadioGroup.Item
                   className="bg-myst-bg rounded-full w-4 h-4 data-[state=checked]:bg-myst-active text-ellipsis"
-                  value={makeLabel(url)}
+                  value={url}
                   id={`item-${index}`}
                 >
                   <RadioGroup.Indicator className="flex items-center justify-center relative w-full h-full after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:bg-myst-bg after:rounded-full after:w-2 after:h-2" />
                 </RadioGroup.Item>
               </span>
-              <span className="pl-4">{url}</span>
+              <span className="pl-4">{makeSimpleValue(url)}</span>
             </label>
           );
         })}
@@ -667,7 +667,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
           buildLink={buildValidLink}
         />
         <Form.Submit asChild>
-          <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none mt-4">
+          <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none">
             <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />
           </button>
         </Form.Submit>

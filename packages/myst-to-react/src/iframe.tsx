@@ -33,8 +33,9 @@ export const IFrame: NodeRenderer = ({ node, className }) => {
       <div
         className="relative inline-block"
         style={{
-          paddingBottom: '60%',
           width: `min(max(${width}%, 500px), 100%)`,
+          // The `padding-bottom` default keeps a 5:3 aspect ratio. If a user sets the height we remove the padding so that it doesn't mess w/ the height.
+          ...(node.height ? { height: node.height } : { paddingBottom: '60%' }),
         }}
       >
         <iframe

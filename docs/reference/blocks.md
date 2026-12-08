@@ -145,6 +145,14 @@ diagram itself to disappear.
 Here's an iframe with a title
 ```
 
+Use `:height:` to set a fixed height in place of the default aspect ratio.
+
+```{iframe} https://mystmd.org
+:height: 800px
+
+Here's an iframe with `:height: 800px`
+```
+
 
 ## Topics
 

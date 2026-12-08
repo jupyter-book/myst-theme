@@ -693,11 +693,7 @@ export function LaunchButton(props: LaunchProps) {
         <Dialog.Content className="z-30 bg-myst-bg rounded fixed top-0 left-0 md:top-1/2 md:left-1/2 md:-translate-y-1/2 md:-translate-x-1/2 max-w-screen-md p-6 text-myst-text w-screen md:w-fit h-screen md:h-fit overflow-y-scroll">
           <Dialog.Title className="text-lg font-medium">Launch in Compute Environment</Dialog.Title>
           <Dialog.Description className="my-2">
-            Open this content in an external compute environment such as{' '}
-            <a className="link" href="https://mybinder.org">
-              mybinder.org
-            </a>
-            .
+            Open this content in an external compute environment.
           </Dialog.Description>
 
           <ComputeDialog {...props} onLaunch={closePopover} />

@@ -617,7 +617,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
                   <RadioGroup.Indicator className="flex items-center justify-center relative w-full h-full after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:bg-myst-bg after:rounded-full after:w-2 after:h-2" />
                 </RadioGroup.Item>
               </span>
-              <span className="p-l-4">{url}</span>
+              <span className="pl-4">{url}</span>
             </label>
           );
         })}
@@ -692,7 +692,7 @@ export function LaunchButton(props: LaunchProps) {
 
           <Dialog.Close asChild ref={closeRef}>
             <button
-              className="IconButton inline-flex items-center justify-center absolute top-2 right-2 h-6 w-6 rounded-full bg-myst-secondary-bg"
+              className="IconButton inline-flex items-center justify-center absolute top-2 right-2 h-6 w-6 rounded-full bg-myst-bg-secondary"
               aria-label="Close"
             >
               <Cross2Icon />

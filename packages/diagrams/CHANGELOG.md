@@ -1,5 +1,12 @@
 # @myst-theme/diagrams
 
+## 2.2.0
+
+### Patch Changes
+
+- Updated dependencies [9837e5a]
+  - @myst-theme/providers@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

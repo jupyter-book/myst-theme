@@ -1,5 +1,11 @@
 # @myst-theme/styles
 
+## 2.2.0
+
+### Minor Changes
+
+- 833f729: Improve launch button UI
+
 ## 2.1.1
 
 ## 2.1.0

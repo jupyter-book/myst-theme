@@ -595,6 +595,16 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
     [urls, props.onLaunch, props.thebe.binder, props.location],
   );
 
+  const makeLabel = (url: string) => {
+    const withoutScheme = url.replace(/^https?:\/\//, '');
+    const uri = new URL(url);
+    if (uri.pathname === '/') {
+      return withoutScheme.replace(/.*\/$/, '');
+    } else {
+      return withoutScheme;
+    }
+  };
+
   return (
     <Form.Root onSubmit={onSubmit}>
       <RadioGroup.Root
@@ -613,7 +623,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
               <span className="flex flex-col h-full justify-center p-2 bg-myst-bg-secondary">
                 <RadioGroup.Item
                   className="bg-myst-bg rounded-full w-4 h-4 data-[state=checked]:bg-myst-active"
-                  value={url}
+                  value={makeLabel(url)}
                   id={`item-${index}`}
                 >
                   <RadioGroup.Indicator className="flex items-center justify-center relative w-full h-full after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:bg-myst-bg after:rounded-full after:w-2 after:h-2" />
@@ -623,7 +633,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
             </label>
           );
         })}
-      </RadioGroup.Root>{' '}
+      </RadioGroup.Root>
       <div className="flex flex-row justify-end mt-6 gap-2">
         <Form.Submit asChild>
           <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none mt-4">

@@ -472,7 +472,9 @@ function CustomComputeDialog(props: ModalLaunchProps) {
         className={classNames(
           'myst-fm-launch-modal-body rounded-md my-5 shadow dark:shadow-2xl dark:shadow-neutral-900 overflow-hidden',
           'bg-myst-bg border border-myst-border',
-          { hidden: !(detectedProviderType === 'jupyterhub' || detectedProviderType === 'error') },
+          {
+            hidden: !(detectedProviderType === 'jupyterhub' || detectedProviderType === 'error'),
+          },
         )}
         open={false}
       >
@@ -622,13 +624,13 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
           );
         })}
       </RadioGroup.Root>{' '}
-      <Form.Submit asChild>
-        <div className="flex flex-row justify-end mt-6 gap-2">
+      <div className="flex flex-row justify-end mt-6 gap-2">
+        <Form.Submit asChild>
           <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none mt-4">
             <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />
           </button>
-        </div>
-      </Form.Submit>
+        </Form.Submit>
+      </div>
     </Form.Root>
   );
 }

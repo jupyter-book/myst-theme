@@ -622,7 +622,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
             >
               <span className="flex flex-col h-full justify-center p-2 bg-myst-bg-secondary">
                 <RadioGroup.Item
-                  className="bg-myst-bg rounded-full w-4 h-4 data-[state=checked]:bg-myst-active"
+                  className="bg-myst-bg rounded-full w-4 h-4 data-[state=checked]:bg-myst-active text-ellipsis"
                   value={makeLabel(url)}
                   id={`item-${index}`}
                 >

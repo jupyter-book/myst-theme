@@ -1,5 +1,18 @@
 # @myst-theme/jupyter
 
+## 2.2.0
+
+### Patch Changes
+
+- 9837e5a: Update provider usages
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [9837e5a]
+- Updated dependencies [f8202cc]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/providers@2.2.0
+  - myst-to-react@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

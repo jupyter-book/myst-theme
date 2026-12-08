@@ -1,5 +1,17 @@
 # myst-to-react
 
+## 2.2.0
+
+### Patch Changes
+
+- 9837e5a: Update provider usages
+- f8202cc: Use the `height` of an `iframe` node when it is set.
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [9837e5a]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/providers@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

@@ -1,5 +1,28 @@
 # @myst-theme/article
 
+## 2.2.0
+
+### Patch Changes
+
+- 1ed7a7d: Fix handling of base URL for action links
+- 7c96b97: Accept a Plausible script URL in `analytics_plausible`
+- 9837e5a: Update provider usages
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [7c96b97]
+- Updated dependencies [833f729]
+- Updated dependencies [9837e5a]
+- Updated dependencies [f8202cc]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/site@2.2.0
+  - @myst-theme/frontmatter@2.2.0
+  - @myst-theme/styles@2.2.0
+  - @myst-theme/jupyter@2.2.0
+  - @myst-theme/providers@2.2.0
+  - myst-to-react@2.2.0
+  - @myst-theme/anywidget@2.2.0
+  - @myst-theme/icons@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

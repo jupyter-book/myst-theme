@@ -22,11 +22,10 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 import type { RankedSearchResult, HeadingLevel } from '@myst-theme/search';
 import { SPACE_OR_PUNCTUATION, rankResults } from '@myst-theme/search';
 import {
-  useThemeTop,
+  useTopSpacingProvider,
   useSearchFactory,
-  useLinkProvider,
+  useNavigationProvider,
   useBaseurl,
-  useNavigateProvider,
 } from '@myst-theme/providers';
 import type { MystSearchIndex } from 'myst-spec-ext';
 
@@ -218,11 +217,13 @@ function SearchResultItem({
   closeSearch?: () => void;
 }) {
   const { hierarchy, type, url, queries } = result;
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
 
   // Render the icon
   const iconProps = useMemo(() => {
-    return { className: 'myst-search-result-icon inline-block w-6 mx-2 shrink-0' };
+    return {
+      className: 'myst-search-result-icon inline-block w-6 mx-2 shrink-0',
+    };
   }, []);
   const iconRenderer = createElement(
     type === 'lvl1' ? DocumentIcon : type === 'content' ? Bars3BottomLeftIcon : HashtagIcon,
@@ -468,7 +469,7 @@ function SearchForm({
     setQuery(event.target.value);
   }, []);
   // Handle item selection
-  const navigate = useNavigateProvider();
+  const { navigate } = useNavigationProvider();
   const baseurl = useBaseurl();
 
   // Handle item selection and navigation
@@ -607,7 +608,7 @@ export function Search({ debounceTime = 500, charLimit = 64 }: SearchProps) {
   const [open, setOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<RankedSearchResult[] | undefined>();
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
 
   // Clear search state on close
   useEffect(() => {

@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  isExternalUrl,
-  useLinkProvider,
-  useNavLinkProvider,
-  useSiteManifest,
-} from '@myst-theme/providers';
+import { isExternalUrl, useNavigationProvider, useSiteManifest } from '@myst-theme/providers';
 
 export function ExternalOrInternalLink({
   to,
@@ -21,8 +16,8 @@ export function ExternalOrInternalLink({
   onClick?: () => void;
   prefetch?: 'intent' | 'render' | 'none';
 }) {
-  const Link = useLinkProvider();
-  const NavLink = useNavLinkProvider();
+  const { Link } = useNavigationProvider();
+  const { NavLink } = useNavigationProvider();
   const config = useSiteManifest();
   const staticClass = typeof className === 'function' ? className({ isActive: false }) : className;
   if (isExternalUrl(to, config?.options?.internal_domains)) {

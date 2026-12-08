@@ -20,7 +20,7 @@ import {
 import { FrontmatterBlock } from '@myst-theme/frontmatter';
 import {
   ArticleProvider,
-  useThemeTop,
+  useTopSpacingProvider,
   useMediaQuery,
   useProjectManifest,
 } from '@myst-theme/providers';
@@ -52,7 +52,7 @@ export function Article({
   const parts = extractKnownParts(tree, article.frontmatter?.parts);
   const { title, subtitle } = article.frontmatter;
   const compute = useComputeOptions();
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
   const isOutlineMargin = useMediaQuery('(min-width: 1024px)');
 
   const { thebe } = manifest as any;

@@ -6,8 +6,7 @@ import {
   isExternalUrl,
   useBaseurl,
   useIsStaticBuild,
-  useLinkProvider,
-  useNavLinkProvider,
+  useNavigationProvider,
   useNavOpen,
   useSiteManifest,
 } from '@myst-theme/providers';
@@ -90,8 +89,8 @@ function LinkItem({
   heading: NestedHeading;
   onClick?: () => void;
 }) {
-  const Link = useLinkProvider();
-  const NavLink = useNavLinkProvider();
+  const { Link } = useNavigationProvider();
+  const { NavLink } = useNavigationProvider();
   const [, setOpen] = useNavOpen();
   // Render external URL
   const config = useSiteManifest();

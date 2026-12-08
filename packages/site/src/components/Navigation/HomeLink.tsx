@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 
 export function HomeLink({
   logo,
@@ -16,7 +16,7 @@ export function HomeLink({
   name?: string;
   url?: string;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const nothingSet = !logo && !logoText;
   const altText = logoAlt ?? logoText ?? name;
   return (

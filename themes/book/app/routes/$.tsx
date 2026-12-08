@@ -17,7 +17,7 @@ import {
   UiStateProvider,
   useBaseurl,
   useSiteManifest,
-  useThemeTop,
+  useTopSpacingProvider,
   ProjectProvider,
   BannerStateProvider,
 } from '@myst-theme/providers';
@@ -112,7 +112,7 @@ function ArticlePageAndNavigationInternal({
   children: React.ReactNode;
   inset?: number;
 }) {
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
   const { container, toc } = useSidebarHeight(top, inset);
   const siteManifest = useSiteManifest();
   const projectParts = { ...siteManifest?.projects?.[0]?.parts, ...siteManifest?.parts };

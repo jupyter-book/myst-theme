@@ -579,21 +579,46 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
   _urls.add(ensureBasename('https://mybinder.org'));
   const urls = [..._urls];
 
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const buildLink = useCallback(() => {
+    const form = formRef.current;
+    if (!form) {
+      return;
+    }
+
+    const data = Object.fromEntries(new FormData(form) as any);
+    const rawBaseUrl = data.url;
+    if (!rawBaseUrl) {
+      return;
+    }
+    const baseUrl = ensureBasename(data.environment);
+    return makeBinderURL({ ...(props.thebe.binder ?? {}), url: baseUrl }, props.location);
+  }, [formRef, props.location, props.thebe.binder]);
+
   const onSubmit = useCallback(
     (event: React.SyntheticEvent<HTMLFormElement>) => {
       event.preventDefault();
 
-      const data = Object.fromEntries(new FormData(event.target as any) as any);
-      const baseUrl = ensureBasename(data.environment);
-      const link = makeBinderURL({ ...(props.thebe.binder ?? {}), url: baseUrl }, props.location);
+      const link = buildLink();
       // Link should exist, but guard anyway
       if (link) {
         window.open(link, '_blank')?.focus();
       }
       props.onLaunch?.();
     },
-    [urls, props.onLaunch, props.thebe.binder, props.location],
+    [buildLink],
   );
+
+  // FIXME: use ValidityState from radix-ui once passing-by-name is fixed
+  const urlRef = useRef<HTMLInputElement>(null);
+  const buildValidLink = useCallback(() => {
+    if (urlRef.current?.dataset.invalid === 'true') {
+      return;
+    } else {
+      return buildLink();
+    }
+  }, [buildLink, urlRef]);
 
   const makeLabel = (url: string) => {
     const withoutScheme = url.replace(/^https?:\/\//, '');
@@ -606,7 +631,7 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
   };
 
   return (
-    <Form.Root onSubmit={onSubmit}>
+    <Form.Root onSubmit={onSubmit} ref={formRef}>
       <RadioGroup.Root
         name="environment"
         className="flex flex-col gap-4"
@@ -635,6 +660,12 @@ function RecommendedComputeDialog(props: ModalLaunchProps) {
         })}
       </RadioGroup.Root>
       <div className="flex flex-row justify-end mt-6 gap-2">
+        <CopyButton
+          className="inline-flex h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-secondary hover:bg-myst-secondary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none"
+          defaultMessage="Copy Link"
+          copiedMessage="Link Copied"
+          buildLink={buildValidLink}
+        />
         <Form.Submit asChild>
           <button className="myst-fm-launch-button inline-flex flex-row gap-1 h-[35px] items-center justify-center rounded px-[15px] font-medium leading-none bg-myst-primary hover:bg-myst-primary-hover outline-none text-white focus:shadow-[0_0_0_2px] focus:shadow-black focus:outline-none mt-4">
             <span>Launch</span> <ExternalLinkIcon className="myst-fm-launch-icon inline-block" />

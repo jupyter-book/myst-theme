@@ -86,7 +86,7 @@ export default function handleRequest(
         // To avoid react-router flushing this early, we set the chunk size
         // to undefined so that it waits until we flush the stream ourselves.
         // This ensures that we don't set a suspense fallback prematurely.
-        ...(isSpaLike ? { progressiveChunkSize: undefined } : {}),
+        ...(isSpaLike ? { progressiveChunkSize: Infinity } : {}),
       },
     );
   });

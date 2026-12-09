@@ -349,8 +349,13 @@ export async function prerender(build: ServerBuild, outPath: string, options?: O
   // requests
   process.env.IS_RR_BUILD_REQUEST = 'yes';
 
-  // Ensure we have a proper base URL ending with /
-  const baseUrl = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
+  // Base without trailing slash, e.g. "/sdk" or ""
+  const base = normalizeBaseURL(process.env.BASE_URL ?? '');
+  // Public/asset path must end with "/" (e.g. "/sdk/" or "/")
+  const baseUrl = `${base}/`;
+  // Router basename must NOT end with "/", otherwise the bare mount path ("/sdk")
+  // fails React Router's stripBasename and the client never hydrates
+  const basename = base || '/';
   // Ensure that we have a proper CDN URL that *does not end with /*
   const cdnPort = process.env.CONTENT_CDN_PORT ?? '3100';
   const cdnUrl = `${normalizeBaseURL(process.env.CONTENT_CDN ?? `http://localhost:${cdnPort}`)}`;
@@ -366,7 +371,7 @@ export async function prerender(build: ServerBuild, outPath: string, options?: O
   const handler = createRequestHandler(
     {
       ...build,
-      basename: baseUrl,
+      basename,
       publicPath: baseUrl,
       assets,
     },

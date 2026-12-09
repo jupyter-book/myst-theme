@@ -1,14 +1,14 @@
-import type { Route } from './+types/root';
-import '~/styles/app.css';
-import 'thebe-core/dist/lib/thebe-core.css';
-import { getConfig, getCDNUrl } from '~/utils/loaders.server';
+import type { Route } from "./+types/root";
+import "~/styles/app.css";
+import "thebe-core/dist/lib/thebe-core.css";
+import { getConfig, getCDNUrl } from "~/utils/loaders.server";
 import type {
   SiteLoader,
   ThemeExtensionConfig,
   ThemeRemote,
   ThemeExtensionsMetadata,
-} from '@myst-theme/common';
-import { normalizeBaseURL, parseExtensionSpec } from '@myst-theme/common';
+} from "@myst-theme/common";
+import { normalizeBaseURL, parseExtensionSpec } from "@myst-theme/common";
 import {
   responseNoSite,
   ContentReload,
@@ -20,8 +20,8 @@ import {
   Analytics,
   Error404,
   ErrorUnhandled,
-} from '@myst-theme/site';
-import { createSearch as createMiniSearch } from '@myst-theme/search-minisearch';
+} from "@myst-theme/site";
+import { createSearch as createMiniSearch } from "@myst-theme/search-minisearch";
 import {
   Links,
   Meta,
@@ -34,7 +34,7 @@ import {
   useNavigate,
   useRouteError,
   isRouteErrorResponse,
-} from 'react-router';
+} from "react-router";
 import {
   SearchFactoryProvider,
   mergeRenderers,
@@ -45,77 +45,73 @@ import {
   NavigationProvider,
   IsStaticBuildProvider,
   TopSpacingProvider,
-} from '@myst-theme/providers';
-import type { NodeRenderers } from '@myst-theme/providers';
-import type { ISearch, MystSearchIndex } from '@myst-theme/search';
-import { SEARCH_ATTRIBUTES_ORDERED } from '@myst-theme/search';
+} from "@myst-theme/providers";
+import type { NodeRenderers } from "@myst-theme/providers";
+import type { ISearch, MystSearchIndex } from "@myst-theme/search";
+import { SEARCH_ATTRIBUTES_ORDERED } from "@myst-theme/search";
 
-import { JUPYTER_RENDERERS } from '@myst-theme/jupyter';
-import { LANDING_PAGE_RENDERERS } from '@myst-theme/landing-pages';
-import { ANY_RENDERERS } from '@myst-theme/anywidget';
-import React, { useCallback } from 'react';
-import type { ThemeExtension } from '@myst-theme/federation';
+import { JUPYTER_RENDERERS } from "@myst-theme/jupyter";
+import { LANDING_PAGE_RENDERERS } from "@myst-theme/landing-pages";
+import { ANY_RENDERERS } from "@myst-theme/anywidget";
+import React, { useCallback, useMemo } from "react";
+import type { ThemeExtension } from "@myst-theme/federation";
 
-import { loadClientRemotes, expandLocalRemotes } from '@myst-theme/federation-browser';
-import { getRemoteStyles } from '@myst-theme/federation-node';
-import { useScrollToCellFragment } from 'myst-to-react';
-import classNames from 'classnames';
+import {
+  loadClientRemotes,
+  expandLocalRemotes,
+} from "@myst-theme/federation-browser";
+import { getRemoteStyles } from "@myst-theme/federation-node";
+import { useScrollToCellFragment } from "myst-to-react";
+import classNames from "classnames";
 
-const RENDERERS: NodeRenderers = mergeRenderers([
-  defaultRenderers,
-  JUPYTER_RENDERERS,
-  LANDING_PAGE_RENDERERS,
-  ANY_RENDERERS,
-]);
+let loadedMod;
+if (import.meta.env.SSR) {
+  loadedMod = await import("~/extensions");
+} else {
+  loadedMod = await import("~/extensionsClient");
+}
+const { getLoadedExtensions, getLoadedExtensionsMetadata } = loadedMod;
+
+function ExtensionConfig({ metadata }: { metadata: ThemeExtensionsMetadata }) {
+  return (
+    <script id="myst-extension-config" type="application/json">
+      {JSON.stringify(metadata)}
+    </script>
+  );
+}
+
+function ExtensionStyles({ metadata }: { metadata: ThemeExtensionsMetadata }) {
+  const styles = metadata?.styles ?? [];
+  // Remote CSS, in the server HTML: no unstyled flash before hydration.
+  return (
+    <>
+      {styles.map((href) => (
+        <link key={href} rel="stylesheet" href={href} precedence="default" />
+      ))}
+    </>
+  );
+}
 
 export function links(): ReturnType<Route.LinksFunction> {
   return [
     {
-      rel: 'stylesheet',
-      href: 'https://cdn.jsdelivr.net/npm/jupyter-matplotlib@0.11.3/css/mpl_widget.css',
+      rel: "stylesheet",
+      href: "https://cdn.jsdelivr.net/npm/jupyter-matplotlib@0.11.3/css/mpl_widget.css",
     },
     {
-      rel: 'stylesheet',
-      href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css',
+      rel: "stylesheet",
+      href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css",
     },
   ];
 }
 
-async function createExtensions(
-  configRemotes: ThemeExtensionConfig[],
-  baseURL: string,
-): Promise<ThemeExtensionsMetadata> {
-  const remotes = expandLocalRemotes(configRemotes, {
-    resolver: (entry: string) => {
-      if (entry.startsWith('/')) {
-        return {
-          cdnEntry: getCDNUrl(entry.slice(1)),
-          entry: `${baseURL}/_public${entry}`,
-        };
-      }
-    },
-  });
-  console.dir({ remotes });
-  const remoteStyles = await getRemoteStyles(remotes);
-  return {
-    remotes,
-    remoteStyles,
-  };
-}
-
 export async function loader(): Promise<SiteLoader> {
-  const baseURL = normalizeBaseURL(process.env.BASE_URL ?? '');
+  const baseURL = normalizeBaseURL(process.env.BASE_URL ?? "");
   const config = await getConfig().catch(() => null);
   if (!config) throw responseNoSite();
 
-  const configRemotes = (config.options?.extensions ?? [])
-    .map(parseExtensionSpec)
-    .filter(Boolean) as ThemeExtensionConfig[];
-  const extensions = await createExtensions(configRemotes, baseURL);
-
   const data = {
     config,
-    extensions,
     CONTENT_CDN_PORT: process.env.CONTENT_CDN_PORT ?? 3100,
     STATIC_BUILD: !!import.meta.env.VITE_BUILD_HTML,
     BASE_URL: baseURL,
@@ -127,8 +123,8 @@ function createSearch(index: MystSearchIndex): ISearch {
   const options = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     fields: SEARCH_ATTRIBUTES_ORDERED as any as string[],
-    storeFields: ['hierarchy', 'content', 'url', 'type', 'id', 'position'],
-    idField: 'id',
+    storeFields: ["hierarchy", "content", "url", "type", "id", "position"],
+    idField: "id",
     searchOptions: {
       fuzzy: 0.2,
       prefix: true,
@@ -160,23 +156,26 @@ function NoCSSWarning() {
         id="myst-no-css"
         // Use inline styles to ensure styling without stylesheets
         style={{
-          position: 'fixed',
-          left: '0px',
-          top: '0px',
-          width: '100%',
-          height: '100vh',
-          fontSize: '4rem',
-          padding: '1rem',
-          color: 'black',
-          background: 'white',
+          position: "fixed",
+          left: "0px",
+          top: "0px",
+          width: "100%",
+          height: "100vh",
+          fontSize: "4rem",
+          padding: "1rem",
+          color: "black",
+          background: "white",
         }}
         // Opening the modal sets an open attribute, so we need to disable the warning
         suppressHydrationWarning
       >
         <strong>Site not loading correctly?</strong>
         <p>
-          This may be due to an incorrect <code>BASE_URL</code> configuration. See{' '}
-          <a href="https://mystmd.org/guide/deployment#deploy-base-url">the MyST Documentation</a>{' '}
+          This may be due to an incorrect <code>BASE_URL</code> configuration.
+          See{" "}
+          <a href="https://mystmd.org/guide/deployment#deploy-base-url">
+            the MyST Documentation
+          </a>{" "}
           for reference.
         </p>
         <script dangerouslySetInnerHTML={{ __html: CLIENT_THEME_SOURCE }} />
@@ -185,36 +184,14 @@ function NoCSSWarning() {
   );
 }
 
-/**
- * Load federated extensions, consume their `renderers` export,
- * and build a merged renderer
- *
- * Store the same promise, so that multiple calls return the same token.
- */
-let _loadedRenderers: Promise<NodeRenderers>;
-function loadRenderers(remotes: ThemeRemote[]) {
-  if (_loadedRenderers) {
-    return _loadedRenderers;
-  }
-
-  _loadedRenderers = (
-    import.meta.env.SSR
-      ? import('@myst-theme/federation-node').then((mod) =>
-          mod.loadServerRemotes<ThemeExtension>('book-theme', remotes),
-        )
-      : loadClientRemotes<ThemeExtension>('book-theme', remotes)
-  ).then((loadedRemotes) =>
-    mergeRenderers([RENDERERS, ...loadedRemotes.map((m) => m.v1.renderers).filter((r) => !!r)]),
-  );
-
-  return _loadedRenderers;
-}
-
 export default function App() {
-  const { extensions, config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } =
+  const { config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } =
     useLoaderData<SiteLoader>();
 
-  const searchFactory = useCallback((index: MystSearchIndex) => createSearch(index), []);
+  const searchFactory = useCallback(
+    (index: MystSearchIndex) => createSearch(index),
+    [],
+  );
   const [theme, setTheme] = useTheme({
     useLocalStorage: true,
   });
@@ -225,7 +202,9 @@ export default function App() {
   const links = STATIC_BUILD
     ? {
         Link: (props: any) => <Link {...{ ...props, reloadDocument: true }} />,
-        NavLink: (props: any) => <NavLink {...{ ...props, reloadDocument: true }} />,
+        NavLink: (props: any) => (
+          <NavLink {...{ ...props, reloadDocument: true }} />
+        ),
       }
     : {
         Link: Link as any,
@@ -233,25 +212,30 @@ export default function App() {
         navigate,
       }; // Inject blocking element to set proper pre-hydration state
 
-  const OutletWithExtensionRenderers = useCallback(() => {
-    const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
-    return (
-      <NodeRenderersProvider renderers={nextRenderers}>
-        <Outlet />
-      </NodeRenderersProvider>
-    );
-  }, [extensions?.remotes]);
-
-  const OutletWithDefaultRenderers = useCallback(() => {
-    return (
-      <NodeRenderersProvider renderers={RENDERERS}>
-        <Outlet />
-      </NodeRenderersProvider>
-    );
-  }, []);
+  // Extensions are loaded in the entrypoints
+  // Server-side, the entrypoint is evaluated on handling the request
+  // Client-side, the entrypoint is evaluated by <Scripts>
+  // This requires that we define <ExtensionConfig> BEFORE <Scripts/>
+  const extensions = getLoadedExtensions();
+  const extensionsMetadata = getLoadedExtensionsMetadata();
+  const renderers = useMemo(
+    () =>
+      mergeRenderers([
+        defaultRenderers,
+        JUPYTER_RENDERERS,
+        LANDING_PAGE_RENDERERS,
+        ANY_RENDERERS,
+        ...extensions.map((m) => m.v1?.renderers),
+      ]),
+    [],
+  );
 
   return (
-    <html lang="en" className={classNames(theme)} style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}>
+    <html
+      lang="en"
+      className={classNames(theme)}
+      style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -261,12 +245,10 @@ export default function App() {
           analytics_google={config?.options?.analytics_google}
           analytics_plausible={config?.options?.analytics_plausible}
         />
-        <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
-        <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
-        {/* Remote CSS, in the server HTML: no unstyled flash before hydration. */}
-        {extensions?.remoteStyles.map((href) => (
-          <link key={href} rel="stylesheet" href={href} precedence="default" />
-        ))}
+        <ExtensionStyles metadata={extensionsMetadata} />
+        <ExtensionConfig metadata={extensionsMetadata} />
+        <link rel="icon" href={`${BASE_URL || ""}/favicon.ico`} />
+        <link rel="stylesheet" href={`${BASE_URL || ""}/myst-theme.css`} />
         <BlockingThemeLoader useLocalStorage={true} />
         {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
       </head>
@@ -274,12 +256,12 @@ export default function App() {
         <SkipTo
           targets={[
             {
-              id: 'skip-to-frontmatter',
-              title: 'Skip to article frontmatter',
+              id: "skip-to-frontmatter",
+              title: "Skip to article frontmatter",
             },
             {
-              id: 'skip-to-article',
-              title: 'Skip to article content',
+              id: "skip-to-article",
+              title: "Skip to article content",
             },
           ]}
         />
@@ -291,9 +273,9 @@ export default function App() {
                 <NavigationProvider {...links}>
                   <TopSpacingProvider topSpacing={DEFAULT_NAV_HEIGHT}>
                     <ThemeProvider theme={theme} setTheme={setTheme}>
-                      <React.Suspense fallback={<OutletWithDefaultRenderers />}>
-                        <OutletWithExtensionRenderers />
-                      </React.Suspense>
+                      <NodeRenderersProvider renderers={renderers}>
+                        <Outlet />
+                      </NodeRenderersProvider>
                     </ThemeProvider>
                   </TopSpacingProvider>
                 </NavigationProvider>
@@ -318,7 +300,11 @@ export function ErrorBoundary() {
         <Links />
       </head>
       <body>
-        {isRouteErrorResponse(error) ? <Error404 /> : <ErrorUnhandled error={error as any} />}
+        {isRouteErrorResponse(error) ? (
+          <Error404 />
+        ) : (
+          <ErrorUnhandled error={error as any} />
+        )}
         <ScrollRestoration />
         <Scripts />
       </body>

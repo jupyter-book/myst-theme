@@ -22,6 +22,7 @@
     "@myst-theme/federation": "^0.1.0",
     "@myst-theme/federation-node": "^0.1.0",
     "@myst-theme/federation-browser": "^0.1.0",
+    "@myst-theme/federation-shared": "^0.1.0",
     "@heroicons/react": "^2.0.18",
     "@myst-theme/anywidget": "^2.1.1",
     "@myst-theme/common": "^2.1.1",

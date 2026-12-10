@@ -6,7 +6,6 @@ import { ServerRouter } from 'react-router';
 import { isbot } from 'isbot';
 import type { RenderToPipeableStreamOptions } from 'react-dom/server';
 import { renderToPipeableStream } from 'react-dom/server';
-import { loadExtensions } from './extensions.js';
 
 import { getRemoteStyles, createPlugins } from '@myst-theme/federation-node';
 import {
@@ -15,7 +14,6 @@ import {
   loadExtensionsOnce,
 } from '@myst-theme/federation-shared';
 
-import type { ThemeExtension } from '@myst-theme/federation';
 import type { ThemeExtensionsMetadata, ThemeExtensionSource } from '@myst-theme/common';
 
 import { normalizeBaseURL, parseExtensionSpec } from '@myst-theme/common';

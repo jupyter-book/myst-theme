@@ -1,7 +1,12 @@
 import { startTransition, StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HydratedRouter } from 'react-router/dom';
-import { loadExtensions, loadExtensionsOnce } from '@myst-theme/federation-shared';
+import {
+  loadExtensionsOnce,
+  resolveExtensionSources,
+  loadExtensions as loadFederatedExtensions,
+} from '@myst-theme/federation-shared';
+import { createPlugins } from '@myst-theme/federation-browser';
 import type { ThemeExtensionsMetadata } from '@myst-theme/common';
 
 /**
@@ -45,7 +50,9 @@ function loadExtensionsMetadata(extensionConfigNode: HTMLScriptElement) {
   return JSON.parse(extensionConfigNode.text) as any as ThemeExtensionsMetadata;
 }
 startTransition(async () => {
-  const extensionConfigNode = document.querySelector('#myst-extension-config');
+  const extensionConfigNode = document.querySelector(
+    '#myst-extension-config',
+  ) as HTMLScriptElement | null;
 
   // If we have extension config in the page, wait for the extensions to load
   if (extensionConfigNode !== null) {

@@ -37,8 +37,12 @@ export type ThemeExtensionSource = {
 };
 
 /**
- * Resolveable remote expanded from ThemeExtensionConfig.
- * TODO: more desc
+ * Resolveable remote expanded from {@link ThemeExtensionSource}.
+ * 
+ * Beyond adding the necessary `type` field that is resolved by the 
+ * Module Federation loader, this type represents a "resolved" remote.
+ * This means that site-relative entrypoints, e.g. `/extension/mf-manifest.json`
+ * are resolved into `/_public/` or `<CDN>/` URLs that can be resolved by `fetch`.
  */
 export type ThemeExtensionRemote = {
   name: string;

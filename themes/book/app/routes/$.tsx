@@ -38,7 +38,7 @@ export async function loader({ request, params }: Route.LoaderArgs): Promise<{
   page: PageLoader;
   project: ManifestProject | undefined;
 }> {
-  console.log("FETCH", request.url) 
+  console.log('FETCH', request.url);
   const url = new URL(request.url);
   const config = await getConfig();
   const project = getProject(config);

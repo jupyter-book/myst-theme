@@ -11,9 +11,9 @@
  *
  * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import type { UserOptions } from "@module-federation/runtime-core";
+import type { UserOptions } from '@module-federation/runtime-core';
 type AssetFilter = (asset: string) => boolean;
-const notCSSAsset = (asset: string) => !asset.endsWith(".css");
+const notCSSAsset = (asset: string) => !asset.endsWith('.css');
 const decorateWithCSSFilter =
   (filter?: AssetFilter): AssetFilter =>
   (asset: string) =>
@@ -27,7 +27,7 @@ const decorateWithCSSFilter =
  */
 function createCSSPreloadFilter() {
   return {
-    name: "disable-css-preload",
+    name: 'disable-css-preload',
     beforePreloadRemote(args: any) {
       args.preloadOps.forEach((op: any) => {
         op.filter = decorateWithCSSFilter(op.filter);
@@ -37,6 +37,6 @@ function createCSSPreloadFilter() {
   };
 }
 
-export function createPlugins(): UserOptions["plugins"] {
+export function createPlugins(): UserOptions['plugins'] {
   return [createCSSPreloadFilter() as any];
 }

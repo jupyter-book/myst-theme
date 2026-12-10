@@ -9,7 +9,7 @@ import type {
   Heading,
   NavigationLink,
   PageLoader,
-  ThemeExtensionRemote
+  ThemeExtensionRemote,
 } from './types.js';
 import type { GenericParent } from 'myst-common';
 import { slugToUrl } from 'myst-common';
@@ -357,5 +357,5 @@ export function parseExtensionSpec(spec: string): ThemeExtensionRemote | undefin
     entry = `${stem}/mf-manifest.json`;
   }
 
-  return { name: match[1], entry, type: "module" };
+  return { name: match[1], entry, type: 'module' };
 }

@@ -11,13 +11,13 @@
  *
  * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import { createRequire } from "node:module";
-import ssrEntryLoader from "@module-federation/vite/ssrEntryLoader";
-import { SHARED_PACKAGES } from "@myst-theme/federation";
-import type { IEntryResolver } from "@myst-theme/federation-shared";
+import { createRequire } from 'node:module';
+import ssrEntryLoader from '@module-federation/vite/ssrEntryLoader';
+import { SHARED_PACKAGES } from '@myst-theme/federation';
+import type { IEntryResolver } from '@myst-theme/federation-shared';
 
-import type { ThemeExtensionSource } from "@myst-theme/common";
-import type { UserOptions } from "@module-federation/runtime-core";
+import type { ThemeExtensionSource } from '@myst-theme/common';
+import type { UserOptions } from '@module-federation/runtime-core';
 
 const require = createRequire(import.meta.url);
 
@@ -45,10 +45,10 @@ function resolveSharedFromHost(specifiers: string[]): Record<string, string> {
 function createSSREntryLoader() {
   return ssrEntryLoader({
     resolvedShared: resolveSharedFromHost([
-      "react/jsx-runtime",
-      "react/jsx-dev-runtime",
-      "@module-federation/runtime",
-      "@module-federation/sdk",
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      '@module-federation/runtime',
+      '@module-federation/sdk',
       ...SHARED_PACKAGES,
     ]),
   });
@@ -62,7 +62,7 @@ type Manifest = {
 // remotes defined relative to this site's origin do not have one —
 // The origin is not known at build time.
 // We therefore construct a bogus origin that can be found later.
-const PLACEHOLDER_PROTOCOL = "myst-placeholder:";
+const PLACEHOLDER_PROTOCOL = 'myst-placeholder:';
 const PLACEHOLDER_ORIGIN = `${PLACEHOLDER_PROTOCOL}//not-a-host.com`;
 
 /**
@@ -89,29 +89,23 @@ export async function getRemoteStyles(
     sources.map(async (remote) => {
       // Client assets are loaded against the remote.entry, but the manifest is needed at
       // Browser-time entrypoint URL (with possible placeholder origin)
-      const publicEntry = new URL(
-        clientResolver(remote.entry),
-        PLACEHOLDER_ORIGIN,
-      );
+      const publicEntry = new URL(clientResolver(remote.entry), PLACEHOLDER_ORIGIN);
 
       // Fetchable entry (at SSR time) with a valid origin
       const cdnEntry = hostResolver(remote.entry);
-      const manifestURL = new URL("mf-manifest.json", cdnEntry);
+      const manifestURL = new URL('mf-manifest.json', cdnEntry);
 
       try {
         const response = await fetch(manifestURL);
         if (!response.ok) return [];
         const manifest = (await response.json()) as Manifest;
         return (manifest.exposes ?? []).flatMap((expose) =>
-          [
-            ...(expose.assets?.css?.sync ?? []),
-            ...(expose.assets?.css?.async ?? []),
-          ].map((file) => hrefOrPathname(new URL(file, publicEntry))),
+          [...(expose.assets?.css?.sync ?? []), ...(expose.assets?.css?.async ?? [])].map((file) =>
+            hrefOrPathname(new URL(file, publicEntry)),
+          ),
         );
       } catch {
-        console.error(
-          `Unable to load manifest for ${remote.name}: ${manifestURL}`,
-        );
+        console.error(`Unable to load manifest for ${remote.name}: ${manifestURL}`);
         return [];
       }
     }),
@@ -119,6 +113,6 @@ export async function getRemoteStyles(
   return [...new Set(hrefOrPathnames.flat())];
 }
 
-export function createPlugins(): UserOptions["plugins"] {
+export function createPlugins(): UserOptions['plugins'] {
   return [createSSREntryLoader() as any];
 }

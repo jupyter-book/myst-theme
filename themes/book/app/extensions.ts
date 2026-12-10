@@ -30,8 +30,7 @@ function resolveClientEntry(entry: string) {
 
 async function loadExtensionMetadata(): Promise<ThemeExtensionsMetadata> {
   const config = await getConfig().catch(() => null);
-  // TODO: error handling
-  if (!config) throw new Error("Couldn't get config");
+  if (!config) throw new Error("Couldn't load site config");
 
   const sources = (config.options?.extensions ?? [])
     .map(parseExtensionSpec)

@@ -37,6 +37,9 @@ function createCSSPreloadFilter() {
   };
 }
 
+/**
+ * Create Module Federation plugins for browser loading of federated extensions
+ */
 export function createPlugins(): UserOptions['plugins'] {
   return [createCSSPreloadFilter() as any];
 }

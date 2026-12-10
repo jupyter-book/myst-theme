@@ -21,8 +21,12 @@ import type { UserOptions } from '@module-federation/runtime-core';
 
 const require = createRequire(import.meta.url);
 
-// Try to resolve shared modules from the host runtime. If the found,
-// these modules will be used rather than loaded from other remotes.
+/**
+ * Try to resolve shared modules from the host runtime. If the found,
+ * these modules will be used rather than loaded from other remotes.
+ *
+ * @param specifiers - package specifiers e.g. `"react"` that should resolve to importable libraries
+ */
 function resolveSharedFromHost(specifiers: string[]): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const specifier of specifiers) {
@@ -54,10 +58,6 @@ function createSSREntryLoader() {
   });
 }
 
-type Manifest = {
-  exposes?: { assets?: { css?: { sync?: string[]; async?: string[] } } }[];
-};
-
 // URL requires an origin to contruct a valid URL, but
 // remotes defined relative to this site's origin do not have one —
 // The origin is not known at build time.
@@ -72,12 +72,19 @@ function hrefOrPathname(url: URL): string {
   return url.protocol === PLACEHOLDER_PROTOCOL ? url.pathname : url.href;
 }
 
+type Manifest = {
+  exposes?: { assets?: { css?: { sync?: string[]; async?: string[] } } }[];
+};
+
 /**
  * The server generates <link> nodes, but does not fetch them. We must generate the proper
  * URL that will resolve on the client. Each MyST theme federated module is required to publish
  * the manifest alongside the entrypoint so that style URLs may be resolved.
  *
- * @params remotes remotes definition
+ * @params remotes - remotes definition
+ * @param clientResolver - resolver for client (browser) entrypoints
+ * @param hostResolver - resolver for host (Node) entrypoints
+ * @returns an array of browser-oriented CSS link hrefs.
  *
  **/
 export async function getRemoteStyles(
@@ -113,6 +120,9 @@ export async function getRemoteStyles(
   return [...new Set(hrefOrPathnames.flat())];
 }
 
+/**
+ * Create Module Federation plugins for Node loading of federated extensions
+ */
 export function createPlugins(): UserOptions['plugins'] {
   return [createSSREntryLoader() as any];
 }

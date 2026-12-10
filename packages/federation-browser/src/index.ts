@@ -11,45 +11,7 @@
  *
  * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import { createInstance as createMFInstance } from '@module-federation/runtime';
-import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
-import type { ThemeRemote, ThemeExtensionConfig } from '@myst-theme/common';
-
-type RemoteResolver = (entry: string) => { cdnEntry: string; entry: string } | undefined;
-
-/**
- * Remotes may be defined relative to the host. To avoid fetching against a route, we directly use the CDN url for SSR.
- * But we want to provide the client with /_public` URLs, so this function is only run on the SSR host.
- *
- * @param remotes Array of remote instances
- * @param opts Options to control expansion of the remotes
- */
-export function expandLocalRemotes(
-  remotes: ThemeExtensionConfig[],
-  opts?: { resolver?: RemoteResolver },
-): ThemeRemote[] {
-  return remotes.map((remote) => {
-    const name = remote.name;
-    // Allow remote to specify the exact entrypoint of mf-manifest.json, or
-    // a JS file, but otherwise assume /mf-manifest.json
-    let entry = remote.entry;
-    if (!/\/(mf-manifest\.json|[^/]*\.js)$/.test(entry)) {
-      const stem = entry.replace(/\/$/, '');
-      entry = `${stem}/mf-manifest.json`;
-    }
-
-    const resolved = opts?.resolver?.(entry);
-    return {
-      name,
-      entry,
-      cdnEntry: entry,
-      // Allow resolver to clobber defaults
-      ...resolved,
-      type: 'module',
-    };
-  });
-}
-
+import type { UserOptions } from '@module-federation/runtime-core';
 type AssetFilter = (asset: string) => boolean;
 const notCSSAsset = (asset: string) => !asset.endsWith('.css');
 const decorateWithCSSFilter =
@@ -76,25 +38,8 @@ function createCSSPreloadFilter() {
 }
 
 /**
- * Load remotes using an regular client Module Federation instance.
- * CSS is not loaded, and should be explicitly handled by the application.
- *
- * @param name name of the application
- * @param remotes remotes definitions
+ * Create Module Federation plugins for browser loading of federated extensions
  */
-
-export async function loadClientRemotes<T>(name: string, remotes: ThemeRemote[]): Promise<T[]> {
-  const instance = createMFInstance({
-    name,
-    remotes,
-    shared: HOST_RUNTIME_SHARED,
-    plugins: [createCSSPreloadFilter() as any],
-  });
-  return Promise.all(
-    remotes.map(async (remote) => {
-      const module = await instance.loadRemote<T>(remote.name);
-      if (!module) throw new Error(`Remote module "${remote.name}" could not be loaded`);
-      return module;
-    }),
-  );
+export function createPlugins(): UserOptions['plugins'] {
+  return [createCSSPreloadFilter() as any];
 }

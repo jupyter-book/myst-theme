@@ -9,7 +9,7 @@ import type {
   Heading,
   NavigationLink,
   PageLoader,
-  ThemeExtensionConfig,
+  ThemeExtensionRemote,
 } from './types.js';
 import type { GenericParent } from 'myst-common';
 import { slugToUrl } from 'myst-common';
@@ -123,7 +123,10 @@ export function getBreadcrumbs(
   const found = headings.findIndex((h) => h.slug === slug);
   if (found <= 0) return []; // unknown slug, or the project index itself
   const titleOf = (h: Heading) => h.short_title || h.title;
-  const asItem = (h: Heading): BreadcrumbItem => ({ title: titleOf(h), path: h.path });
+  const asItem = (h: Heading): BreadcrumbItem => ({
+    title: titleOf(h),
+    path: h.path,
+  });
   // Walk back through the TOC. Each time the level drops (e.g., from 2 to 1), the entry is the next ancestor up.
   const trail: BreadcrumbItem[] = [];
   let level = headings[found].level as number;
@@ -339,14 +342,20 @@ export function parseRedirect(redirect: string): Redirect | undefined {
  *
  * @param spec specification string
  */
-export function parseExtensionSpec(spec: string): ThemeExtensionConfig | undefined {
+export function parseExtensionSpec(spec: string): ThemeExtensionRemote | undefined {
   // Require <name> <optional-whitespace> @ <optional-whitespace> <name>
   // https://regexper.com/#%28%5B%5E%40%5Cs%5D%2B%29%5Cs*%40%5Cs*%28%5B%5E%40%5Cs%5D%2B%29
   const match = spec.match(/([^@\s]+)\s*@\s*([^@\s]+)/);
   if (!match) {
     return undefined;
   }
-  const [_, name, entry] = match;
+  let entry = match[2];
+  // Allow remote to specify the exact entrypoint of mf-manifest.json, or
+  // a JS file, but otherwise assume /mf-manifest.json
+  if (!/\/(mf-manifest\.json|[^/]*\.js)$/.test(entry)) {
+    const stem = entry.replace(/\/$/, '');
+    entry = `${stem}/mf-manifest.json`;
+  }
 
-  return { name, entry };
+  return { name: match[1], entry, type: 'module' };
 }

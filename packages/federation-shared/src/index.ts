@@ -1,12 +1,12 @@
-import { HOST_RUNTIME_SHARED } from "@myst-theme/federation";
-import type { ThemeExtension } from "@myst-theme/federation";
-import { createInstance as createMFInstance } from "@module-federation/runtime";
-import type { UserOptions } from "@module-federation/runtime-core";
+import { HOST_RUNTIME_SHARED } from '@myst-theme/federation';
+import type { ThemeExtension } from '@myst-theme/federation';
+import { createInstance as createMFInstance } from '@module-federation/runtime';
+import type { UserOptions } from '@module-federation/runtime-core';
 import type {
   ThemeExtensionSource,
   ThemeExtensionRemote,
   ThemeExtensionsMetadata,
-} from "@myst-theme/common";
+} from '@myst-theme/common';
 
 export interface IEntryResolver {
   (entry: string): string;
@@ -22,7 +22,7 @@ export function resolveExtensionSources(
 ): ThemeExtensionRemote[] {
   return sources.map((remote) => {
     const { name, entry } = remote;
-    return { name, entry: hostResolver(entry), type: "module" };
+    return { name, entry: hostResolver(entry), type: 'module' };
   });
 }
 
@@ -35,7 +35,7 @@ export function resolveExtensionSources(
 export async function loadExtensions(
   name: string,
   remotes: ThemeExtensionRemote[],
-  plugins: UserOptions["plugins"],
+  plugins: UserOptions['plugins'],
 ): Promise<ThemeExtension[]> {
   const instance = createMFInstance({
     name,
@@ -71,8 +71,7 @@ export async function loadExtensionsOnce(loader: ExtensionLoader) {
   _result = await loader();
 }
 
-export function getLoadedExtensionsMetadata():
-  ThemeExtensionsMetadata | undefined {
+export function getLoadedExtensionsMetadata(): ThemeExtensionsMetadata | undefined {
   return _result?.metadata;
 }
 

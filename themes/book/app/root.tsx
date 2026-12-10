@@ -54,15 +54,26 @@ import classNames from 'classnames';
 
 import { getLoadedExtensions, getLoadedExtensionsMetadata } from '@myst-theme/federation-shared';
 
-function ExtensionConfig({ metadata }: { metadata: ThemeExtensionsMetadata }) {
+type ExtensionProps = {
+  metadata: ThemeExtensionsMetadata;
+};
+
+/**
+ * Component that renders the loaded extension metadata as JSON such that
+ * the client can retrieve this config and load the extensions.
+ */
+function ExtensionConfig({ metadata }: ExtensionProps) {
   return (
     <script id="myst-extension-config" type="application/json">
       {JSON.stringify(metadata)}
     </script>
   );
 }
-
-function ExtensionStyles({ metadata }: { metadata: ThemeExtensionsMetadata }) {
+/**
+ * Component that renders the loaded extension styles as link tags.
+ * This replaces the default side-effect preloading that Module Federation uses.
+ */
+function ExtensionStyles({ metadata }: ExtensionProps) {
   const styles = metadata?.styles ?? [];
   // Remote CSS, in the server HTML: no unstyled flash before hydration.
   return (

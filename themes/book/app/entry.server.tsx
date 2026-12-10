@@ -1,17 +1,75 @@
-import { PassThrough } from 'node:stream';
+import { PassThrough } from "node:stream";
 
-import type { EntryContext, RouterContextProvider } from 'react-router';
-import { createReadableStreamFromReadable } from '@react-router/node';
-import { ServerRouter } from 'react-router';
-import { isbot } from 'isbot';
-import type { RenderToPipeableStreamOptions } from 'react-dom/server';
-import { renderToPipeableStream } from 'react-dom/server';
-import { loadExtensions } from './extensions.js';
+import type { EntryContext, RouterContextProvider } from "react-router";
+import { createReadableStreamFromReadable } from "@react-router/node";
+import { ServerRouter } from "react-router";
+import { isbot } from "isbot";
+import type { RenderToPipeableStreamOptions } from "react-dom/server";
+import { renderToPipeableStream } from "react-dom/server";
+import { loadExtensions } from "./extensions.js";
+
+import { getRemoteStyles, createPlugins } from "@myst-theme/federation-node";
+import {
+  loadExtensions as loadFederatedExtensions,
+  resolveExtensionSources,
+  loadExtensionsOnce,
+} from "@myst-theme/federation-shared";
+
+import type { ThemeExtension } from "@myst-theme/federation";
+import type {
+  ThemeExtensionsMetadata,
+  ThemeExtensionSource,
+} from "@myst-theme/common";
+
+import { normalizeBaseURL, parseExtensionSpec } from "@myst-theme/common";
+import { getConfig, getCDNUrl } from "~/utils/loaders.server";
+
+const BASE_URL = normalizeBaseURL(process.env.BASE_URL ?? "");
 
 export const streamTimeout = 5_000;
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled Rejection at:", promise, "reason:", reason);
 });
+
+function resolveHostEntry(entry: string) {
+  if (entry.startsWith("/")) {
+    return getCDNUrl(entry.slice(1));
+  } else {
+    return entry;
+  }
+}
+
+function resolveClientEntry(entry: string) {
+  if (entry.startsWith("/")) {
+    return `${BASE_URL}/_public${entry}`;
+  } else {
+    return entry;
+  }
+}
+
+async function loadExtensionMetadata(): Promise<ThemeExtensionsMetadata> {
+  const config = await getConfig().catch(() => null);
+  if (!config) throw new Error("Couldn't load site config");
+
+  const sources = (config.options?.extensions ?? [])
+    .map(parseExtensionSpec)
+    .filter(Boolean) as ThemeExtensionSource[];
+  const styles = await getRemoteStyles(
+    sources,
+    resolveClientEntry,
+    resolveHostEntry,
+  );
+  return {
+    sources,
+    styles,
+    base: BASE_URL,
+  };
+}
+
+async function loadExtensions(metadata: ThemeExtensionsMetadata) {
+  const remotes = resolveExtensionSources(metadata.sources, resolveHostEntry);
+  return await loadFederatedExtensions("book-theme", remotes, createPlugins());
+}
 
 export default function handleRequest(
   request: Request,
@@ -21,25 +79,30 @@ export default function handleRequest(
   loadContext: RouterContextProvider,
 ) {
   // https://httpwg.org/specs/rfc9110.html#HEAD
-  if (request.method.toUpperCase() === 'HEAD') {
+  if (request.method.toUpperCase() === "HEAD") {
     return new Response(null, {
       status: responseStatusCode,
       headers: responseHeaders,
     });
   }
 
-  console.log('load exts');
-  return loadExtensions().then((extensions) => {
-    console.log(extensions);
+  return loadExtensionsOnce(async () => {
+    const metadata = await loadExtensionMetadata();
+    const extensions = await loadExtensions(metadata);
+    return { metadata, extensions };
+  }).then(() => {
     return new Promise((resolve, reject) => {
       let shellRendered = false;
-      let userAgent = request.headers.get('user-agent');
+      let userAgent = request.headers.get("user-agent");
 
-      const isSpaLike = routerContext.isSpaMode || import.meta.env.VITE_BUILD_HTML;
+      const isSpaLike =
+        routerContext.isSpaMode || import.meta.env.VITE_BUILD_HTML;
       // Ensure requests from bots and SPA Mode renders wait for all content to load before responding
       // https://react.dev/reference/react-dom/server/renderToPipeableStream#waiting-for-all-content-to-load-for-crawlers-and-static-generation
       let readyOption: keyof RenderToPipeableStreamOptions =
-        (userAgent && isbot(userAgent)) || isSpaLike ? 'onAllReady' : 'onShellReady';
+        (userAgent && isbot(userAgent)) || isSpaLike
+          ? "onAllReady"
+          : "onShellReady";
 
       // Abort the rendering stream after the `streamTimeout` so it has time to
       // flush down the rejected boundaries
@@ -63,7 +126,7 @@ export default function handleRequest(
             });
             const stream = createReadableStreamFromReadable(body);
 
-            responseHeaders.set('Content-Type', 'text/html');
+            responseHeaders.set("Content-Type", "text/html");
 
             pipe(body);
 
@@ -75,7 +138,7 @@ export default function handleRequest(
             );
           },
           onShellError(error: unknown) {
-            console.log('shell err', error);
+            console.log("shell err", error);
             reject(error);
           },
           onError(error: unknown) {

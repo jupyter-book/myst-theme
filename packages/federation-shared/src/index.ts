@@ -12,9 +12,11 @@ export interface IEntryResolver {
   (entry: string): string;
 }
 /**
- * Adapt theme remote definitions with aliases for host-local remotes by swapping the client-local remote for the host-local remote.
+ * Adapt theme remote definitions with aliases for host-local remotes by resolving the soruce entrypoint for the host-local remote.
  *
- * @param remotes remote definitions
+ * @param sources - extension source definitions
+ * @param hostResolver - resolver for host-specific (Node.js) entrypoints
+ * @returns an array of Module Federation loadable remotes
  */
 export function resolveExtensionSources(
   sources: ThemeExtensionSource[],
@@ -29,8 +31,9 @@ export function resolveExtensionSources(
 /**
  * Load remotes using a newly created Module Federation instance.
  *
- * @param name application name
- * @param remotes remotes definitions
+ * @param name - application name
+ * @param remotes - MF remotes definitions
+ * @returns a promise that resolves to an array of loaded extension modules
  */
 export async function loadExtensions(
   name: string,
@@ -54,16 +57,32 @@ export async function loadExtensions(
   );
 }
 
+/**
+ * Helper type to bundle together loaded extension modules and the metadata that
+ * was used to load theme
+ */
 export type LoadedThemeExtensions = {
   extensions: ThemeExtension[];
   metadata: ThemeExtensionsMetadata;
 };
 
+/**
+ * Interface for a thunk that drives theme extension loading
+ *
+ * This allows an author to hand-off the implementation of a loader
+ * to a caller that determines the invocation point
+ */
 export interface ExtensionLoader {
   (): Promise<LoadedThemeExtensions>;
 }
 
 let _result: LoadedThemeExtensions | undefined;
+
+/*
+ * Load federated modules into the internal cache if they have not been yet loaded
+ *
+ * @param loader - the loader thunk
+ */
 export async function loadExtensionsOnce(loader: ExtensionLoader) {
   if (_result !== undefined) {
     return;
@@ -71,10 +90,16 @@ export async function loadExtensionsOnce(loader: ExtensionLoader) {
   _result = await loader();
 }
 
+/*
+ * Return the loaded extension metadata
+ */
 export function getLoadedExtensionsMetadata(): ThemeExtensionsMetadata | undefined {
   return _result?.metadata;
 }
 
+/*
+ * Return the loaded extensions
+ */
 export function getLoadedExtensions(): ThemeExtension[] {
   return _result?.extensions ?? [];
 }

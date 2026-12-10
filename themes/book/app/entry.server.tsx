@@ -28,6 +28,11 @@ process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
 });
 
+/**
+ * Resolve a public-relative entrypoint against the host
+ *
+ * @param entry - entrypoint definition
+ */
 function resolveHostEntry(entry: string) {
   if (entry.startsWith('/')) {
     return getCDNUrl(entry.slice(1));
@@ -35,6 +40,12 @@ function resolveHostEntry(entry: string) {
     return entry;
   }
 }
+
+/**
+ * Resolve a public-relative entrypoint against the client
+ *
+ * @param entry - entrypoint definition
+ */
 
 function resolveClientEntry(entry: string) {
   if (entry.startsWith('/')) {
@@ -44,6 +55,11 @@ function resolveClientEntry(entry: string) {
   }
 }
 
+/**
+ * Load metadata for the federated extension modules of the current site
+ *
+ * @returns a promise that resolves to the extension metadata
+ */
 async function loadExtensionMetadata(): Promise<ThemeExtensionsMetadata> {
   const config = await getConfig().catch(() => null);
   if (!config) throw new Error("Couldn't load site config");
@@ -59,6 +75,12 @@ async function loadExtensionMetadata(): Promise<ThemeExtensionsMetadata> {
   };
 }
 
+/**
+ * Load extensions for the given extension metadata
+ *
+ * @param metadata - extension metadata
+ * @returns the loaded federated extension modules
+ */
 async function loadExtensions(metadata: ThemeExtensionsMetadata) {
   const remotes = resolveExtensionSources(metadata.sources, resolveHostEntry);
   return await loadFederatedExtensions('book-theme', remotes, createPlugins());
@@ -78,12 +100,13 @@ export default function handleRequest(
       headers: responseHeaders,
     });
   }
-
-  return loadExtensionsOnce(async () => {
+  // Ensure that the extensions are loaded
+  const ensureExtensionsLoaded = loadExtensionsOnce(async () => {
     const metadata = await loadExtensionMetadata();
     const extensions = await loadExtensions(metadata);
     return { metadata, extensions };
-  }).then(() => {
+  });
+  return ensureExtensionsLoaded.then(() => {
     return new Promise((resolve, reject) => {
       let shellRendered = false;
       let userAgent = request.headers.get('user-agent');

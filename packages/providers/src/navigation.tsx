@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { useBaseurl, withBaseurl } from './baseurl.js';
+
 export type LinkProps = {
   to: string;
   prefetch?: 'intent' | 'render' | 'none';
@@ -38,7 +40,8 @@ function BasicNavLink({ to, className, children, prefetch, ...props }: NavLinkPr
 }
 
 function basicNavigate(to: string) {
-  window.location.href = to;
+  const baseURL = useBaseurl();
+  window.location.href = withBaseurl(to, baseURL);
 }
 
 type NavigationContextType = {

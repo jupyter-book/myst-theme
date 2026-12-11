@@ -470,7 +470,6 @@ function SearchForm({
   }, []);
   // Handle item selection
   const { navigate } = useNavigationProvider();
-  const baseurl = useBaseurl();
 
   // Handle item selection and navigation
   const handleSearchKeyPress = useCallback<KeyboardEventHandler<HTMLInputElement>>(

@@ -79,6 +79,7 @@ export function HashLink({
   id,
   kind,
   title = `Link to this ${kind}`,
+  label,
   children = '¶',
   canSelectText = false,
   hover,
@@ -92,6 +93,19 @@ export function HashLink({
   id?: string;
   kind?: string;
   title?: string;
+  /**
+   * The link's accessible name: what a screen reader announces for it, and what a
+   * voice-control user says to activate it. When the link shows text, the name
+   * must contain that text (WCAG 2.5.3 "Label in Name"); e.g. "Footnote 1" for a
+   * link showing "[1]". Don't start it with "Link to": screen readers already
+   * announce that it is a link, so "Link to Footnote 1" is heard as "Link to
+   * Footnote 1, link".
+   *
+   * If omitted, a symbol-only link (¶, #, ↩) is named by `title`, because the
+   * symbol alone means nothing when read aloud. A link that shows text is named
+   * by that text. `title` is always kept as the hover tooltip.
+   */
+  label?: string;
   hover?: boolean | 'desktop';
   children?: '#' | '¶' | React.ReactNode;
   canSelectText?: boolean;
@@ -108,6 +122,14 @@ export function HashLink({
       <span className={classNames('select-none', className)}>{children}</span>
     );
   }
+  // Use `title` as the accessible name only for symbol-only links (¶, #, ↩).
+  // For a link that shows text, leave aria-label unset so the visible text is
+  // the name: a link showing "Theorem 1" is announced as "Theorem 1", and a
+  // voice-control user can activate it by saying "click Theorem 1". Setting
+  // aria-label to `title` would replace the visible text with "Link to this
+  // Theorem", which drops the number and breaks that voice command.
+  const symbolOnly = typeof children === 'string' && !/[\p{L}\p{N}]/u.test(children);
+  const ariaLabel = label ?? (symbolOnly ? title : undefined);
   const scroll: React.MouseEventHandler<HTMLAnchorElement> = (evt) => {
     evt.preventDefault();
     const el = document.getElementById(id);
@@ -130,7 +152,7 @@ export function HashLink({
       onClick={scroll}
       href={`#${id}`}
       title={title}
-      aria-label={title}
+      aria-label={ariaLabel}
     >
       {children}
     </a>

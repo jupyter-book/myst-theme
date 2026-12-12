@@ -71,7 +71,12 @@ const mathRenderer: NodeRenderer<MathLike> = ({ node, className }) => {
         />
         {node.enumerator && (
           <div className="relative self-center flex-none pl-2 m-0 text-right select-none">
-            <HashLink id={id} kind="Equation" className="text-inherit hover:text-inherit">
+            <HashLink
+              id={id}
+              kind="Equation"
+              label={`Equation ${node.enumerator}`}
+              className="text-inherit hover:text-inherit"
+            >
               ({node.enumerator})
             </HashLink>
           </div>

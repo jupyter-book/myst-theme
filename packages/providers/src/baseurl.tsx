@@ -3,9 +3,10 @@ import { normalizeBaseURL } from '@myst-theme/common';
 
 import escape from 'regexp.escape';
 
-const BaseUrlContext = React.createContext<{
-  baseurl?: string;
-}>({});
+type BaseUrlContextType = {
+  baseurl: string;
+};
+const BaseUrlContext = React.createContext<BaseUrlContextType | undefined>(undefined);
 
 export function BaseUrlProvider({
   baseurl,

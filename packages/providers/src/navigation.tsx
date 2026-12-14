@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+
+import { useBaseurl, withBaseurl } from './baseurl.js';
 
 export type LinkProps = {
   to: string;
@@ -37,8 +39,8 @@ function BasicNavLink({ to, className, children, prefetch, ...props }: NavLinkPr
   );
 }
 
-function basicNavigate(to: string) {
-  window.location.href = to;
+function basicNavigateWithBaseurl(to: string, baseURL: string | undefined) {
+  window.location.href = withBaseurl(to, baseURL);
 }
 
 type NavigationContextType = {
@@ -55,10 +57,10 @@ export function NavigationProvider({
   NavLink,
   navigate,
 }: {
-  children: React.ReactNode;
   Link?: Link;
   NavLink?: NavLink;
   navigate?: (to: string) => void;
+  children: React.ReactNode;
 }) {
   return (
     <NavigationContext.Provider value={{ Link, NavLink, navigate }}>
@@ -69,11 +71,16 @@ export function NavigationProvider({
 
 export function useNavigationProvider(): Required<NavigationContextType> {
   const context = React.useContext(NavigationContext);
+  const baseURL = useBaseurl();
+  const basicNavigate = useCallback(
+    (url: string) => basicNavigateWithBaseurl(url, baseURL),
+    [baseURL],
+  );
+
   return {
-    NavLink: BasicNavLink,
-    Link: BasicLink,
-    navigate: basicNavigate,
-    ...context,
+    NavLink: context?.NavLink ?? BasicNavLink,
+    Link: context?.Link ?? BasicLink,
+    navigate: context?.navigate ?? basicNavigate,
   };
 }
 

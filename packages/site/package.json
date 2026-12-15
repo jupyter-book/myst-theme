@@ -17,6 +17,8 @@
     "clean": "rm -rf dist",
     "compile": "tsc --noEmit",
     "lint": "eslint src/**/*.ts*",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
 
     "dev": "npm-run-all --parallel \"build:* -- --watch\"",
     "build:esm": "tsc",

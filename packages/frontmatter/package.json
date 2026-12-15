@@ -17,6 +17,8 @@
   },
   "scripts": {
     "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
     "lint": "eslint \"src/**/*.ts*\" \"src/**/*.tsx\" -c ./.eslintrc.cjs",
 
     "dev": "npm-run-all --parallel \"build:* -- --watch\"",

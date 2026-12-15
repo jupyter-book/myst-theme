@@ -32,10 +32,7 @@ export const AuthorPopover = ({
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <button
-          className="myst-fm-author-popover focus:shadow-[0_0_0_2px] focus:shadow-black outline-none hover:underline"
-          aria-label="Author Details"
-        >
+        <button className="myst-fm-author-popover focus:shadow-[0_0_0_2px] focus:shadow-black outline-none hover:underline">
           {children}
         </button>
       </Popover.Trigger>

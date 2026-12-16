@@ -18,6 +18,7 @@ import * as RadioGroup from '@radix-ui/react-radio-group';
 import * as Dialog from '@radix-ui/react-dialog';
 
 import type { ExpandedThebeFrontmatter, BinderHubOptions } from 'myst-frontmatter';
+import { makeColabURL } from './colab.js';
 
 const GITHUB_USERNAME_REPO_REGEX =
   /^(?:https?:\/\/github.com\/)?([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:.git)?\/?$/;
@@ -314,6 +315,7 @@ function CustomComputeDialog(props: ModalLaunchProps) {
   const { thebe, location, onLaunch } = props;
   const { binder } = thebe;
   const defaultBinderBaseURL = binder?.url ?? 'https://mybinder.org';
+  const colabURL = binder ? makeColabURL(binder, location) : undefined;
 
   // Detect the provider type
   const [detectedProviderType, setDetectedProviderType] = useState<
@@ -567,6 +569,20 @@ function CustomComputeDialog(props: ModalLaunchProps) {
           </button>
         </Form.Submit>
       </fieldset>
+
+      {colabURL && (
+        <div className="myst-fm-launch-colab mt-6 pt-4 border-t border-myst-border">
+          <a
+            href={colabURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="myst-fm-launch-colab-link inline-flex flex-row gap-1 items-center font-medium text-myst-active hover:underline"
+            onClick={onLaunch}
+          >
+            <span>Open in Google Colab</span> <ExternalLinkIcon className="inline-block" />
+          </a>
+        </div>
+      )}
     </Form.Root>
   );
 }

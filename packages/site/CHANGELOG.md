@@ -1,5 +1,27 @@
 # @myst-theme/site
 
+## 2.2.0
+
+### Patch Changes
+
+- ee6252a: Fix the previous/next links at the bottom of each page so they meet WCAG 2.5.3 (Label in Name). Each link shows a small section name above the page title, for example "Tutorials" above "Scientific Articles", but had `aria-label="Next: Scientific Articles"`. Because that label left out the visible section name, accessibility checkers such as Siteimprove and axe-core flagged every such link. The section name is now hidden from screen readers as repeated context, and the `aria-label` is replaced by "Next:" or "Previous:" text that only screen readers get. The links look the same, and screen readers still announce "Next: Scientific Articles".
+- 7c96b97: Accept a Plausible script URL in `analytics_plausible`
+- 9837e5a: Update provider usages
+- Updated dependencies [649f75d]
+- Updated dependencies [f16be6b]
+- Updated dependencies [44cadfb]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [833f729]
+- Updated dependencies [9837e5a]
+- Updated dependencies [f8202cc]
+  - @myst-theme/frontmatter@2.2.0
+  - @myst-theme/common@2.2.0
+  - myst-to-react@2.2.0
+  - @myst-theme/providers@2.2.0
+  - @myst-theme/diagrams@2.2.0
+  - myst-demo@2.2.0
+  - @myst-theme/search@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

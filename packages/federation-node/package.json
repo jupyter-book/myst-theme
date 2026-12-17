@@ -1,6 +1,6 @@
 {
   "name": "@myst-theme/federation-node",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "exports": "./dist/index.js",
   "types": "./src/index.ts",
@@ -23,8 +23,8 @@
     "build": "npm-run-all -l clean -p build:esm"
   },
   "dependencies": {
-    "@myst-theme/common": "^2.1.1",
-    "@myst-theme/federation": "^0.1.0",
+    "@myst-theme/common": "^2.2.0",
+    "@myst-theme/federation": "^0.2.0",
     "@module-federation/runtime": "^2.9.4",
     "@module-federation/vite": "^1.23.5"
   },

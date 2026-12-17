@@ -1,5 +1,15 @@
 # myst-demo
 
+## 2.2.0
+
+### Patch Changes
+
+- Updated dependencies [44cadfb]
+- Updated dependencies [9837e5a]
+- Updated dependencies [f8202cc]
+  - myst-to-react@2.2.0
+  - @myst-theme/providers@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

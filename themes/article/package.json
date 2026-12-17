@@ -35,6 +35,7 @@
     "cross-env": "^10.1.0",
     "express": "^4.18.2",
     "get-port": "^5.1.1",
+    "http-proxy-middleware": "^4.2.2",
     "isbot": "^5",
     "morgan": "^1.10.0",
     "myst-common": "^1.11.0",
@@ -44,8 +45,8 @@
     "myst-to-react": "^2.1.1",
     "node-fetch": "^2.6.11",
     "react": "^19.1.0",
-    "react-router": "^8.0.0",
     "react-dom": "^19.1.0",
+    "react-router": "^8.0.0",
     "thebe-core": "^0.5.0"
   },
   "devDependencies": {

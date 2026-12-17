@@ -4,6 +4,9 @@ import express from 'express';
 import morgan from 'morgan';
 import getPort from 'get-port';
 import path from 'node:path';
+import { normalizeBaseURL } from '@myst-theme/common';
+import type { Request, Response } from 'express';
+import { createProxyMiddleware } from 'http-proxy-middleware';
 
 // Test for old mystmd builds that set MODE==="static"
 if (process.env.MODE === 'static') {
@@ -31,8 +34,10 @@ const PORT =
   process.env.PORT !== undefined
     ? Number.parseInt(process.env.PORT)
     : await getPort({ port: getPort.makeRange(3000, 3100) });
-
-// console.log(`Starting ${IS_PRODUCTION ? 'production' : 'development'} server`);
+const CONTENT_CDN_PORT = process.env.CONTENT_CDN_PORT ?? '3100';
+const CONTENT_CDN = normalizeBaseURL(
+  process.env.CONTENT_CDN ?? `http://localhost:${CONTENT_CDN_PORT}`,
+);
 
 const viteDevServer = IS_PRODUCTION
   ? undefined
@@ -46,18 +51,22 @@ type ServerBuild = Awaited<typeof import('virtual:react-router/server-build')>;
 const serverBuild: ServerBuild = viteDevServer
   ? ((await viteDevServer.ssrLoadModule('virtual:react-router/server-build')) as any)
   : await import('virtual:react-router/server-build');
-
+const baseName = serverBuild.basename ?? '/';
 const reactRouterHandler = createRequestHandler({
   build: serverBuild,
+});
+const proxyMiddleware = createProxyMiddleware<Request, Response>({
+  target: CONTENT_CDN,
+  changeOrigin: true,
 });
 
 const app = express();
 app.use(compression());
+app.use(`${baseName}_public`, proxyMiddleware);
 app.use(morgan('tiny'));
 if (viteDevServer) {
   app.use(viteDevServer.middlewares);
 } else {
-  const baseName = serverBuild.basename ?? '/';
   // Prod builds put us under e.g. <root><base>/server/index.js
   const CLIENT_PATH = path.join(path.dirname(import.meta.dirname), 'client');
   // Serve client assets from <root>/<base>/client

@@ -67,6 +67,7 @@ function isDynamicRoute(urlPath: string): boolean {
 
 type RenderablePath = {
   path: string;
+  externalUrl?: string;
   type: 'resource' | 'html';
 };
 
@@ -99,7 +100,10 @@ function getRenderItem(route: BuildRoute | undefined): RenderablePath | undefine
     } else if (isDynamicRoute(routePath)) {
       return undefined;
     } else {
-      return { path: `/${routePath}`, type: 'resource' } satisfies RenderablePath;
+      return {
+        path: `/${routePath}`,
+        type: 'resource',
+      } satisfies RenderablePath;
     }
   } else {
     if (routePath == undefined && route.index) {
@@ -183,6 +187,7 @@ async function getCDNItems(cdnUrl: string): Promise<RenderablePath[]> {
         return {
           path: `/_public${publicPath}`,
           type: 'resource',
+          externalUrl: `${cdnUrl}${publicPath}`,
         } satisfies RenderablePath;
       }),
       // Allow sites to opt-in to redirects
@@ -276,8 +281,9 @@ async function renderRenderablePath(
       ? '/' + base_url.split('/').filter(Boolean).map(encodeURIComponent).join('/') + item.path
       : item.path;
 
-  const contentURL = new URL(prerenderPath, 'http://pre.render');
-  const contentResponse = await handler(new Request(contentURL));
+  const contentResponse = item.externalUrl
+    ? await fetch(item.externalUrl)
+    : await handler(new Request(new URL(prerenderPath, 'http://pre.render')));
 
   const prerenderPathNoBase = prerenderPath.slice(base_url.length);
 

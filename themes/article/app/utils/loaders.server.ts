@@ -130,7 +130,7 @@ export async function getStaticFileUrl(pathname: string): Promise<string | null>
 }
 
 export async function getObjectsInv(): Promise<ArrayBuffer | null> {
-  const url = updateLink('/objects.inv');
+  const url = getCDNUrl('objects.inv');
   const response = await fetch(url).catch(() => null);
   if (!response || response.status === 404) return null;
   return response.arrayBuffer();

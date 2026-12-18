@@ -1,15 +1,15 @@
-import { createRequestHandler } from "@react-router/express";
-import compression from "compression";
-import express from "express";
-import morgan from "morgan";
-import getPort from "get-port";
-import path from "node:path";
-import { normalizeBaseURL } from "@myst-theme/common";
-import type { Request, Response } from "express";
-import { createProxyMiddleware } from "http-proxy-middleware";
+import { createRequestHandler } from '@react-router/express';
+import compression from 'compression';
+import express from 'express';
+import morgan from 'morgan';
+import getPort from 'get-port';
+import path from 'node:path';
+import { normalizeBaseURL } from '@myst-theme/common';
+import type { Request, Response } from 'express';
+import { createProxyMiddleware } from 'http-proxy-middleware';
 
 // Test for old mystmd builds that set MODE==="static"
-if (process.env.MODE === "static") {
+if (process.env.MODE === 'static') {
   console.error(
     `Your version of mystmd (or jupyter-book) does not support this version of the MyST theme. 
 
@@ -28,32 +28,30 @@ site:
   process.exit(1);
 }
 
-const IS_PRODUCTION = (process.env.NODE_ENV ?? "production") === "production";
-const HOST = process.env.HOST || "localhost";
+const IS_PRODUCTION = (process.env.NODE_ENV ?? 'production') === 'production';
+const HOST = process.env.HOST || 'localhost';
 const PORT =
   process.env.PORT !== undefined
     ? Number.parseInt(process.env.PORT)
     : await getPort({ port: getPort.makeRange(3000, 3100) });
-const CONTENT_CDN_PORT = process.env.CONTENT_CDN_PORT ?? "3100";
+const CONTENT_CDN_PORT = process.env.CONTENT_CDN_PORT ?? '3100';
 const CONTENT_CDN = normalizeBaseURL(
   process.env.CONTENT_CDN ?? `http://localhost:${CONTENT_CDN_PORT}`,
 );
 
 const viteDevServer = IS_PRODUCTION
   ? undefined
-  : await import("vite").then((vite) =>
+  : await import('vite').then((vite) =>
       vite.createServer({
         server: { middlewareMode: true },
       }),
     );
 
-type ServerBuild = Awaited<typeof import("virtual:react-router/server-build")>;
+type ServerBuild = Awaited<typeof import('virtual:react-router/server-build')>;
 const serverBuild: ServerBuild = viteDevServer
-  ? ((await viteDevServer.ssrLoadModule(
-      "virtual:react-router/server-build",
-    )) as any)
-  : await import("virtual:react-router/server-build");
-const baseName = serverBuild.basename ?? "/";
+  ? ((await viteDevServer.ssrLoadModule('virtual:react-router/server-build')) as any)
+  : await import('virtual:react-router/server-build');
+const baseName = serverBuild.basename ?? '/';
 const reactRouterHandler = createRequestHandler({
   build: serverBuild,
 });
@@ -65,17 +63,14 @@ const proxyMiddleware = createProxyMiddleware<Request, Response>({
 const app = express();
 app.use(compression());
 app.use(`${baseName}_public`, proxyMiddleware);
-app.use(morgan("tiny"));
+app.use(morgan('tiny'));
 if (viteDevServer) {
   app.use(viteDevServer.middlewares);
 } else {
   // Prod builds put us under e.g. <root><base>/server/index.js
-  const CLIENT_PATH = path.join(path.dirname(import.meta.dirname), "client");
+  const CLIENT_PATH = path.join(path.dirname(import.meta.dirname), 'client');
   // Serve client assets from <root>/<base>/client
-  app.use(
-    baseName,
-    express.static(CLIENT_PATH, { immutable: true, maxAge: "1y" }),
-  );
+  app.use(baseName, express.static(CLIENT_PATH, { immutable: true, maxAge: '1y' }));
 }
 app.use(reactRouterHandler);
 

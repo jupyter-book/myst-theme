@@ -212,16 +212,16 @@ function stripViteBaseURL(url: string): string {
   return url.slice(viteBaseUrl.length);
 }
 
-function replaceViteBaseURL(url: string, baseUrl: string) {
-  return baseUrl + stripViteBaseURL(url);
+function replaceViteBaseURL(url: string, baseURL: string) {
+  return baseURL + stripViteBaseURL(url);
 }
 
-function rewriteRouteAsset(asset: EntryRoute, baseUrl: string): EntryRoute {
+function rewriteRouteAsset(asset: EntryRoute, baseURL: string): EntryRoute {
   return {
     ...asset,
-    module: asset.module ? replaceViteBaseURL(asset.module, baseUrl) : asset.module,
-    imports: asset.imports?.map((mod) => replaceViteBaseURL(mod, baseUrl)),
-    css: asset.css?.map((mod) => replaceViteBaseURL(mod, baseUrl)),
+    module: asset.module ? replaceViteBaseURL(asset.module, baseURL) : asset.module,
+    imports: asset.imports?.map((mod) => replaceViteBaseURL(mod, baseURL)),
+    css: asset.css?.map((mod) => replaceViteBaseURL(mod, baseURL)),
     // FIXME: handle client loaders if we end up using them
   };
 }
@@ -232,9 +232,9 @@ function rewriteRouteAsset(asset: EntryRoute, baseUrl: string): EntryRoute {
  *
  * @param build - the React Router {@link ServerBuild} object
  * @param outPath - the path to write the new asset to
- * @param baseUrl - the new base URL
+ * @param baseURL - the new base URL
  */
-export async function rewriteAssets(build: ServerBuild, outPath: string, baseUrl: string) {
+export async function rewriteAssets(build: ServerBuild, outPath: string, baseURL: string) {
   const originalAssets = build.assets;
   // Find write path for manifest
   // Allow vite to configure _assets path
@@ -249,13 +249,13 @@ export async function rewriteAssets(build: ServerBuild, outPath: string, baseUrl
   const assets: typeof originalAssets = {
     ...originalAssets,
     entry: {
-      module: replaceViteBaseURL(originalAssets.entry.module, baseUrl),
-      imports: originalAssets.entry.imports.map((mod) => replaceViteBaseURL(mod, baseUrl)),
+      module: replaceViteBaseURL(originalAssets.entry.module, baseURL),
+      imports: originalAssets.entry.imports.map((mod) => replaceViteBaseURL(mod, baseURL)),
     },
     routes: Object.fromEntries(
       Object.entries(originalAssets.routes).map(([id, routeAssets]) => [
         id,
-        routeAssets ? rewriteRouteAsset(routeAssets, baseUrl) : routeAssets,
+        routeAssets ? rewriteRouteAsset(routeAssets, baseURL) : routeAssets,
       ]),
     ),
   };
@@ -263,7 +263,7 @@ export async function rewriteAssets(build: ServerBuild, outPath: string, baseUrl
   const version = createHash('sha256').update(JSON.stringify(assets)).digest('base64url');
 
   const newAssetsPath = `${manifestPath}manifest-${version}.js`;
-  assets.url = `${baseUrl}${newAssetsPath}`;
+  assets.url = `${baseURL}${newAssetsPath}`;
   assets.version = version;
 
   await fsp.writeFile(
@@ -364,7 +364,7 @@ export async function prerender(build: ServerBuild, outPath: string, options?: O
   process.env.IS_RR_BUILD_REQUEST = 'yes';
 
   // Ensure we have a proper base URL ending with /
-  const baseUrl = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
+  const baseURL = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
   // Ensure that we have a proper CDN URL that *does not end with /*
   const cdnPort = process.env.CONTENT_CDN_PORT ?? '3100';
   const cdnUrl = `${normalizeBaseURL(process.env.CONTENT_CDN ?? `http://localhost:${cdnPort}`)}`;
@@ -375,19 +375,19 @@ export async function prerender(build: ServerBuild, outPath: string, options?: O
   const cdnItems = await getCDNItems(cdnUrl);
   const renderItems = [...intrinsicItems, ...cdnItems];
 
-  const assets = await rewriteAssets(build, outPath, baseUrl);
+  const assets = await rewriteAssets(build, outPath, baseURL);
 
   const handler = createRequestHandler(
     {
       ...build,
-      basename: baseUrl,
-      publicPath: baseUrl,
+      basename: baseURL,
+      publicPath: baseURL,
       assets,
     },
     'production',
   );
 
-  await pMap(renderItems, (item) => renderRenderablePath(handler, item, outPath, baseUrl), {
+  await pMap(renderItems, (item) => renderRenderablePath(handler, item, outPath, baseURL), {
     concurrency: options?.concurrency ?? 4,
   });
 }

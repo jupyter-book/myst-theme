@@ -56,10 +56,10 @@ let serverBuild: ServerBuild = viteDevServer
   : await import('virtual:react-router/server-build');
 
 // Use manifest rewriting to handle new base URLs
+const baseUrl = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
 if (IS_PRODUCTION && baseUrl !== '/') {
   const outPath = path.join(path.dirname(import.meta.dirname), 'client');
   // Ensure we have a proper base URL ending with /
-  const baseUrl = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
   const assets = await rewriteAssets(serverBuild, outPath, baseUrl);
   serverBuild = {
     ...serverBuild,
@@ -68,9 +68,9 @@ if (IS_PRODUCTION && baseUrl !== '/') {
     assets,
   };
 }
-const baseName = nextBuild.basename ?? '/';
+const baseName = serverBuild.basename ?? '/';
 const reactRouterHandler = createRequestHandler({
-  build: nextBuild,
+  build: serverBuild,
 });
 
 const proxyMiddleware = createProxyMiddleware<Request, Response>({

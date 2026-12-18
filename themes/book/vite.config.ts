@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
               },
             },
           },
-          base: `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`,
+          base: './',
         };
   return mergeConfig(baseConfig, overrideConfig);
 });

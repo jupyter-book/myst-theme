@@ -3,11 +3,14 @@ import compression from 'compression';
 import express from 'express';
 import morgan from 'morgan';
 import getPort from 'get-port';
-import path from 'node:path';
 import { normalizeBaseURL } from '@myst-theme/common';
+import { rewriteAssets } from '@myst-theme/prerender';
 import type { Request, Response } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
+import { createHash } from 'node:crypto';
+import * as fsp from 'node:fs/promises';
+import * as path from 'node:path';
 // Test for old mystmd builds that set MODE==="static"
 if (process.env.MODE === 'static') {
   console.error(
@@ -48,13 +51,28 @@ const viteDevServer = IS_PRODUCTION
     );
 
 type ServerBuild = Awaited<typeof import('virtual:react-router/server-build')>;
-const serverBuild: ServerBuild = viteDevServer
+let serverBuild: ServerBuild = viteDevServer
   ? ((await viteDevServer.ssrLoadModule('virtual:react-router/server-build')) as any)
   : await import('virtual:react-router/server-build');
+
+// Use manifest rewriting to handle new base URLs
+const baseUrl = `${normalizeBaseURL(process.env.BASE_URL ?? '')}/`;
+if (IS_PRODUCTION && baseUrl !== '/') {
+  const outPath = path.join(path.dirname(import.meta.dirname), 'client');
+  // Ensure we have a proper base URL ending with /
+  const assets = await rewriteAssets(serverBuild, outPath, baseUrl);
+  serverBuild = {
+    ...serverBuild,
+    basename: baseUrl,
+    publicPath: baseUrl,
+    assets,
+  };
+}
 const baseName = serverBuild.basename ?? '/';
 const reactRouterHandler = createRequestHandler({
   build: serverBuild,
 });
+
 const proxyMiddleware = createProxyMiddleware<Request, Response>({
   target: CONTENT_CDN,
   changeOrigin: true,

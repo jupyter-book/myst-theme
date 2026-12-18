@@ -22,7 +22,7 @@ The newest supported theme for your document engine version is '1.4.1'.
 Set the following configuration in your myst.yml to use this version:
 
 site:
-  template: https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/book-theme.zip
+  template: https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/article-theme.zip
 `,
   );
   process.exit(1);

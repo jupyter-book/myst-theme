@@ -1,14 +1,9 @@
 import type { Route } from './+types/root';
 import '~/styles/app.css';
 import 'thebe-core/dist/lib/thebe-core.css';
-import { getConfig, getCDNUrl } from '~/utils/loaders.server';
-import type {
-  SiteLoader,
-  ThemeExtensionConfig,
-  ThemeRemote,
-  ThemeExtensionsMetadata,
-} from '@myst-theme/common';
-import { normalizeBaseURL, parseExtensionSpec } from '@myst-theme/common';
+import { getConfig } from '~/utils/loaders.server';
+import type { SiteLoader, ThemeExtensionsMetadata } from '@myst-theme/common';
+import { normalizeBaseURL } from '@myst-theme/common';
 import {
   responseNoSite,
   ContentReload,
@@ -46,27 +41,49 @@ import {
   IsStaticBuildProvider,
   TopSpacingProvider,
 } from '@myst-theme/providers';
-import type { NodeRenderers } from '@myst-theme/providers';
 import type { ISearch, MystSearchIndex } from '@myst-theme/search';
 import { SEARCH_ATTRIBUTES_ORDERED } from '@myst-theme/search';
 
 import { JUPYTER_RENDERERS } from '@myst-theme/jupyter';
 import { LANDING_PAGE_RENDERERS } from '@myst-theme/landing-pages';
 import { ANY_RENDERERS } from '@myst-theme/anywidget';
-import React, { useCallback } from 'react';
-import type { ThemeExtension } from '@myst-theme/federation';
+import { useCallback, useMemo } from 'react';
 
-import { loadClientRemotes, expandLocalRemotes } from '@myst-theme/federation-browser';
-import { getRemoteStyles } from '@myst-theme/federation-node';
 import { useScrollToCellFragment } from 'myst-to-react';
 import classNames from 'classnames';
 
-const RENDERERS: NodeRenderers = mergeRenderers([
-  defaultRenderers,
-  JUPYTER_RENDERERS,
-  LANDING_PAGE_RENDERERS,
-  ANY_RENDERERS,
-]);
+import { getLoadedExtensions, getLoadedExtensionsMetadata } from '@myst-theme/federation-shared';
+
+type ExtensionProps = {
+  metadata: ThemeExtensionsMetadata;
+};
+
+/**
+ * Component that renders the loaded extension metadata as JSON such that
+ * the client can retrieve this config and load the extensions.
+ */
+function ExtensionConfig({ metadata }: ExtensionProps) {
+  return (
+    <script id="myst-extension-config" type="application/json">
+      {JSON.stringify(metadata)}
+    </script>
+  );
+}
+/**
+ * Component that renders the loaded extension styles as link tags.
+ * This replaces the default side-effect preloading that Module Federation uses.
+ */
+function ExtensionStyles({ metadata }: ExtensionProps) {
+  const styles = metadata?.styles ?? [];
+  // Remote CSS, in the server HTML: no unstyled flash before hydration.
+  return (
+    <>
+      {styles.map((href) => (
+        <link key={href} rel="stylesheet" href={href} precedence="default" />
+      ))}
+    </>
+  );
+}
 
 export function links(): ReturnType<Route.LinksFunction> {
   return [
@@ -81,41 +98,13 @@ export function links(): ReturnType<Route.LinksFunction> {
   ];
 }
 
-async function createExtensions(
-  configRemotes: ThemeExtensionConfig[],
-  baseURL: string,
-): Promise<ThemeExtensionsMetadata> {
-  const remotes = expandLocalRemotes(configRemotes, {
-    resolver: (entry: string) => {
-      if (entry.startsWith('/')) {
-        return {
-          cdnEntry: getCDNUrl(entry.slice(1)),
-          entry: `${baseURL}/_public${entry}`,
-        };
-      }
-    },
-  });
-  console.dir({ remotes });
-  const remoteStyles = await getRemoteStyles(remotes);
-  return {
-    remotes,
-    remoteStyles,
-  };
-}
-
 export async function loader(): Promise<SiteLoader> {
   const baseURL = normalizeBaseURL(process.env.BASE_URL ?? '');
   const config = await getConfig().catch(() => null);
   if (!config) throw responseNoSite();
 
-  const configRemotes = (config.options?.extensions ?? [])
-    .map(parseExtensionSpec)
-    .filter(Boolean) as ThemeExtensionConfig[];
-  const extensions = await createExtensions(configRemotes, baseURL);
-
   const data = {
     config,
-    extensions,
     CONTENT_CDN_PORT: process.env.CONTENT_CDN_PORT ?? 3100,
     STATIC_BUILD: !!import.meta.env.VITE_BUILD_HTML,
     BASE_URL: baseURL,
@@ -185,34 +174,8 @@ function NoCSSWarning() {
   );
 }
 
-/**
- * Load federated extensions, consume their `renderers` export,
- * and build a merged renderer
- *
- * Store the same promise, so that multiple calls return the same token.
- */
-let _loadedRenderers: Promise<NodeRenderers>;
-function loadRenderers(remotes: ThemeRemote[]) {
-  if (_loadedRenderers) {
-    return _loadedRenderers;
-  }
-
-  _loadedRenderers = (
-    import.meta.env.SSR
-      ? import('@myst-theme/federation-node').then((mod) =>
-          mod.loadServerRemotes<ThemeExtension>('book-theme', remotes),
-        )
-      : loadClientRemotes<ThemeExtension>('book-theme', remotes)
-  ).then((loadedRemotes) =>
-    mergeRenderers([RENDERERS, ...loadedRemotes.map((m) => m.v1.renderers).filter((r) => !!r)]),
-  );
-
-  return _loadedRenderers;
-}
-
 export default function App() {
-  const { extensions, config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } =
-    useLoaderData<SiteLoader>();
+  const { config, CONTENT_CDN_PORT, STATIC_BUILD, BASE_URL } = useLoaderData<SiteLoader>();
 
   const searchFactory = useCallback((index: MystSearchIndex) => createSearch(index), []);
   const [theme, setTheme] = useTheme({
@@ -233,22 +196,23 @@ export default function App() {
         navigate,
       }; // Inject blocking element to set proper pre-hydration state
 
-  const OutletWithExtensionRenderers = useCallback(() => {
-    const nextRenderers = React.use(loadRenderers(extensions?.remotes ?? []));
-    return (
-      <NodeRenderersProvider renderers={nextRenderers}>
-        <Outlet />
-      </NodeRenderersProvider>
-    );
-  }, [extensions?.remotes]);
-
-  const OutletWithDefaultRenderers = useCallback(() => {
-    return (
-      <NodeRenderersProvider renderers={RENDERERS}>
-        <Outlet />
-      </NodeRenderersProvider>
-    );
-  }, []);
+  // Extensions are loaded in the entrypoints
+  // Server-side, the entrypoint is evaluated on handling the request
+  // Client-side, the entrypoint is evaluated by <Scripts>
+  // This requires that we define <ExtensionConfig> BEFORE <Scripts/>
+  const extensions = getLoadedExtensions();
+  const extensionsMetadata = getLoadedExtensionsMetadata();
+  const renderers = useMemo(
+    () =>
+      mergeRenderers([
+        defaultRenderers,
+        JUPYTER_RENDERERS,
+        LANDING_PAGE_RENDERERS,
+        ANY_RENDERERS,
+        ...extensions.map((m) => m.v1?.renderers).filter((r) => !!r),
+      ]),
+    [extensions],
+  );
 
   return (
     <html lang="en" className={classNames(theme)} style={{ scrollPadding: DEFAULT_NAV_HEIGHT }}>
@@ -261,12 +225,14 @@ export default function App() {
           analytics_google={config?.options?.analytics_google}
           analytics_plausible={config?.options?.analytics_plausible}
         />
+        {extensionsMetadata && (
+          <>
+            <ExtensionStyles metadata={extensionsMetadata} />
+            <ExtensionConfig metadata={extensionsMetadata} />
+          </>
+        )}
         <link rel="icon" href={`${BASE_URL || ''}/favicon.ico`} />
         <link rel="stylesheet" href={`${BASE_URL || ''}/myst-theme.css`} />
-        {/* Remote CSS, in the server HTML: no unstyled flash before hydration. */}
-        {extensions?.remoteStyles.map((href) => (
-          <link key={href} rel="stylesheet" href={href} precedence="default" />
-        ))}
         <BlockingThemeLoader useLocalStorage={true} />
         {STATIC_BUILD ? undefined : <ContentReload port={CONTENT_CDN_PORT} />}
       </head>
@@ -291,9 +257,9 @@ export default function App() {
                 <NavigationProvider {...links}>
                   <TopSpacingProvider topSpacing={DEFAULT_NAV_HEIGHT}>
                     <ThemeProvider theme={theme} setTheme={setTheme}>
-                      <React.Suspense fallback={<OutletWithDefaultRenderers />}>
-                        <OutletWithExtensionRenderers />
-                      </React.Suspense>
+                      <NodeRenderersProvider renderers={renderers}>
+                        <Outlet />
+                      </NodeRenderersProvider>
                     </ThemeProvider>
                   </TopSpacingProvider>
                 </NavigationProvider>

@@ -226,7 +226,15 @@ function rewriteRouteAsset(asset: EntryRoute, baseUrl: string): EntryRoute {
   };
 }
 
-async function rewriteAssets(build: ServerBuild, outPath: string, baseUrl: string) {
+/**
+ * Rewrite the React Router asset bundle, built using a relative Vite base URL, in terms
+ * of a new base URL
+ *
+ * @param build - the React Router {@link ServerBuild} object
+ * @param outPath - the path to write the new asset to
+ * @param baseUrl - the new base URL
+ */
+export async function rewriteAssets(build: ServerBuild, outPath: string, baseUrl: string) {
   const originalAssets = build.assets;
   // Find write path for manifest
   // Allow vite to configure _assets path

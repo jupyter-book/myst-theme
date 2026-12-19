@@ -1,5 +1,18 @@
 # myst-to-react
 
+## 2.2.0
+
+### Patch Changes
+
+- 44cadfb: Fix accessible names of links that show text, such as footnote references ("[1]"), theorem and exercise labels ("Theorem 1"), and equation numbers ("(1)"). These links were given a generic `aria-label` such as "Link to Footnote", which replaced their visible text for screen reader and voice-control users and failed WCAG 2.5.3 (Label in Name). They are now named by their visible text, or by a label that includes it ("Footnote 1", "Equation 1"). Symbol-only links such as ¶ and ↩ are unchanged.
+- 9837e5a: Update provider usages
+- f8202cc: Use the `height` of an `iframe` node when it is set.
+- Updated dependencies [f16be6b]
+- Updated dependencies [1ed7a7d]
+- Updated dependencies [9837e5a]
+  - @myst-theme/common@2.2.0
+  - @myst-theme/providers@2.2.0
+
 ## 2.1.1
 
 ### Patch Changes

@@ -47,6 +47,15 @@ export function Footnotes({
                     <MyST ast={fn.children} />
                   </div>
                   <div className="myst-footnote-backlinks flex flex-col grow-0">
+                    {/*
+                      Each ↩ link returns to one place the footnote is cited. When a
+                      footnote is cited more than once, its links are stacked with no
+                      space between them. WCAG 2.5.8 "Target Size (Minimum)" requires
+                      such closely spaced links to be at least 24 by 24 CSS pixels, so
+                      they are easy to click or tap without hitting a neighbor. The
+                      small ↩ glyph plus padding came out just under that (23 pixels
+                      wide), so set the minimum size explicitly and center the glyph.
+                    */}
                     {refs
                       .filter((ref) => ref.identifier === fn.identifier)
                       .map((ref) => (
@@ -55,7 +64,7 @@ export function Footnotes({
                           id={`fnref-${(ref as GenericNode).key}`}
                           title="Link to Content"
                           hover="desktop"
-                          className="p-1"
+                          className="p-1 min-w-[24px] min-h-[24px] text-center"
                           children="↩"
                           scrollBehavior="instant"
                         />

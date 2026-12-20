@@ -578,7 +578,7 @@ const SearchPlaceholderButton = forwardRef<
       className={classNames(
         'myst-search-bar',
         className,
-        'flex items-center h-10 aspect-square sm:w-64 text-left text-myst-text-secondary',
+        'flex items-center h-11 aspect-square sm:w-64 text-left text-myst-text-secondary',
         'border border-myst-border-strong',
         'rounded-lg bg-myst-bg-secondary dark:bg-myst-surface-hover',
         {
@@ -589,7 +589,7 @@ const SearchPlaceholderButton = forwardRef<
       disabled={!!disabled}
       ref={ref}
     >
-      <MagnifyingGlassIcon className="p-2.5 h-10 w-10 aspect-square" />
+      <MagnifyingGlassIcon className="p-3 h-11 w-11 aspect-square" />
       <span className="myst-search-text-placeholder hidden sm:block grow">Search</span>
       <SearchShortcut />
     </button>

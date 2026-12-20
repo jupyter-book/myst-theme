@@ -21,7 +21,7 @@ export function HomeLink({
   const altText = logoAlt ?? logoText ?? name;
   return (
     <Link
-      className="myst-home-link flex items-center ml-3 text-myst-text w-fit md:ml-5 xl:ml-7"
+      className="myst-home-link flex items-center min-h-11 ml-3 text-myst-text w-fit md:ml-5 xl:ml-7"
       to={url ? url : '/'}
       prefetch="intent"
     >

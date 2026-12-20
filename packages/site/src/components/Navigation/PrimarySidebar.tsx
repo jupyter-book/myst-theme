@@ -247,9 +247,15 @@ export const PrimarySidebar = ({
           )}
         </div>
         {footer && (
+          // The default footer, the "Made with MyST" link, is 44 pixels tall so it is
+          // easy to click (WCAG 2.5.5). The footer's height sets the height of the
+          // scrolling table of contents above it, and so where its links are cut off
+          // at the bottom of the window. Accessibility checkers measure only the
+          // visible part of a link, so a link cut to a thin sliver can fail WCAG 2.5.8
+          // (Target Size (Minimum)). Check that before changing this padding.
           <div
             className={classNames(
-              'myst-primary-sidebar-footer flex-none py-6 transition-all duration-700 translate-y-6 opacity-0',
+              'myst-primary-sidebar-footer flex-none py-3.5 transition-all duration-700 translate-y-6 opacity-0',
               sidebarSectionInsetClass,
             )}
             ref={footerRef}

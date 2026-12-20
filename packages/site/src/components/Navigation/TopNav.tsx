@@ -127,8 +127,11 @@ export function TopNav({
   //   there are downstream consumers of DEFAULT_NAV_HEIGHT and this will
   //   cause a mismatch if the navbar grows. Here we set it to `min-h` to let
   //   it grow, but we'll need to revisit downstream height consumers eventually.
+  // The logo link, search button, light/dark button and menu button are at least
+  // 44 by 44 pixels (h-11), so they are easy to click or tap (WCAG 2.5.5, Target
+  // Size (Enhanced)). py-2 (8px above and below) makes the bar 60px tall.
   return (
-    <div className="myst-top-nav myst-bg-translucent backdrop-blur shadow dark:shadow-2xl px-3 py-2.5 md:px-8 sticky w-full top-0 z-30 min-h-[60px]">
+    <div className="myst-top-nav myst-bg-translucent backdrop-blur shadow dark:shadow-2xl px-3 py-2 md:px-8 sticky w-full top-0 z-30 min-h-[60px]">
       <nav className="myst-top-nav-bar flex items-center justify-between flex-nowrap max-w-[1440px] mx-auto">
         <div className="flex flex-row xl:min-w-[19.5rem] mr-2 sm:mr-7 justify-start items-center shrink-0">
           {
@@ -139,7 +142,7 @@ export function TopNav({
               })}
             >
               <button
-                className="myst-top-nav-menu-button flex items-center justify-center border-myst-border-strong text-myst-text-secondary hover:text-myst-text w-10 h-10"
+                className="myst-top-nav-menu-button flex items-center justify-center border-myst-border-strong text-myst-text-secondary hover:text-myst-text w-11 h-11"
                 onClick={() => {
                   setOpen(!open);
                 }}
@@ -164,7 +167,7 @@ export function TopNav({
           {/* Search bar */}
           {!hideSearch && <Search />}
           {/* Light/Dark theme button */}
-          <ThemeButton className="w-8 h-8 ml-3" />
+          <ThemeButton className="w-11 h-11 ml-3" />
           {/* Custom part at end of navbar. It is `hidden` up until xl size since it will be in the sidebar drawer up to that point */}
           {navbarEnd && (
             <div className="article ui-links myst-navbar-end hidden xl:flex items-center ml-3 [&>*]:m-0">

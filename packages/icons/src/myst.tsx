@@ -37,7 +37,7 @@ export function MystLogo({
 export function MadeWithMyst({ url = 'https://mystmd.org/made-with-myst' }: { url?: string }) {
   return (
     <a
-      className="myst-made-with-myst flex mx-auto text-myst-text-secondary w-fit hover:text-myst-link"
+      className="myst-made-with-myst flex items-center min-h-11 mx-auto text-myst-text-secondary w-fit hover:text-myst-link"
       href={url}
       target="_blank"
       rel="noreferrer"

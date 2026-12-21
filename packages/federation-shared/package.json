@@ -1,0 +1,32 @@
+{
+  "name": "@myst-theme/federation-shared",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./src/index.ts",
+  "files": [
+    "dist"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jupyter-book/myst-theme.git"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "clean": "rm -rf dist",
+    "compile": "tsc --noEmit",
+    "lint": "eslint src/**/*.ts*",
+
+    "dev": "npm-run-all --parallel \"build:* -- --watch\"",
+    "build:esm": "tsc",
+    "build": "npm-run-all -l clean -p build:esm"
+  },
+  "dependencies": {
+    "@myst-theme/common": "^2.1.1",
+    "@module-federation/runtime": "^2.9.4",
+    "@module-federation/runtime-core": "^2.9.4",
+    "@myst-theme/federation": "^0.1.0"
+  },
+  "peerDependencies": {}
+}

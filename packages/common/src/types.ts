@@ -31,24 +31,22 @@ export type Heading = {
  *
  * Derived from parsing `<name> @ <entry>`.
  **/
-export type ThemeExtensionConfig = {
+export type ThemeExtensionSource = {
   name: string;
   entry: string;
 };
 
 /**
- * Resolveable remote expanded from ThemeExtensionConfig.
+ * Resolveable remote expanded from {@link ThemeExtensionSource}.
  *
- * May be passed to browser / Node federated remote loaders.
- * The cdnEntry is used by the server when the remote is defined
- * relative to the current site. By resolving from the CDN, we
- * can avoid needing to proxy the public path during SSR
+ * Beyond adding the necessary `type` field that is resolved by the
+ * Module Federation loader, this type represents a "resolved" remote.
+ * This means that site-relative entrypoints, e.g. `/extension/mf-manifest.json`
+ * are resolved into `/_public/` or `<CDN>/` URLs that can be resolved by `fetch`.
  */
-export type ThemeRemote = {
+export type ThemeExtensionRemote = {
   name: string;
   entry: string;
-  // Fetchable by SSR host
-  cdnEntry: string;
   type: 'module';
 };
 
@@ -59,8 +57,9 @@ export type ThemeRemote = {
  * Produced by site loaders for page routes
  */
 export type ThemeExtensionsMetadata = {
-  remotes: ThemeRemote[];
-  remoteStyles: string[];
+  sources: ThemeExtensionSource[];
+  styles: string[];
+  base: string;
 };
 
 export type SiteLoader = {

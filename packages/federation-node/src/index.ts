@@ -13,14 +13,20 @@
  */
 import { createRequire } from 'node:module';
 import ssrEntryLoader from '@module-federation/vite/ssrEntryLoader';
-import { SHARED_PACKAGES, HOST_RUNTIME_SHARED } from '@myst-theme/federation';
+import { SHARED_PACKAGES } from '@myst-theme/federation';
+import type { IEntryResolver } from '@myst-theme/federation-shared';
 
-import type { ThemeRemote } from '@myst-theme/common';
-import { createInstance as createMFInstance } from '@module-federation/runtime';
+import type { ThemeExtensionSource } from '@myst-theme/common';
+import type { UserOptions } from '@module-federation/runtime-core';
+
 const require = createRequire(import.meta.url);
 
-// Try to resolve shared modules from the host runtime. If the found,
-// these modules will be used rather than loaded from other remotes.
+/**
+ * Try to resolve shared modules from the host runtime. If the found,
+ * these modules will be used rather than loaded from other remotes.
+ *
+ * @param specifiers - package specifiers e.g. `"react"` that should resolve to importable libraries
+ */
 function resolveSharedFromHost(specifiers: string[]): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const specifier of specifiers) {
@@ -52,10 +58,6 @@ function createSSREntryLoader() {
   });
 }
 
-type Manifest = {
-  exposes?: { assets?: { css?: { sync?: string[]; async?: string[] } } }[];
-};
-
 // URL requires an origin to contruct a valid URL, but
 // remotes defined relative to this site's origin do not have one —
 // The origin is not known at build time.
@@ -70,23 +72,34 @@ function hrefOrPathname(url: URL): string {
   return url.protocol === PLACEHOLDER_PROTOCOL ? url.pathname : url.href;
 }
 
+type Manifest = {
+  exposes?: { assets?: { css?: { sync?: string[]; async?: string[] } } }[];
+};
+
 /**
  * The server generates <link> nodes, but does not fetch them. We must generate the proper
  * URL that will resolve on the client. Each MyST theme federated module is required to publish
  * the manifest alongside the entrypoint so that style URLs may be resolved.
  *
- * @params remotes remotes definition
+ * @params remotes - remotes definition
+ * @param clientResolver - resolver for client (browser) entrypoints
+ * @param hostResolver - resolver for host (Node) entrypoints
+ * @returns an array of browser-oriented CSS link hrefs.
  *
  **/
-export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]> {
+export async function getRemoteStyles(
+  sources: ThemeExtensionSource[],
+  clientResolver: IEntryResolver,
+  hostResolver: IEntryResolver,
+): Promise<string[]> {
   const hrefOrPathnames = await Promise.all(
-    remotes.map(async (remote) => {
+    sources.map(async (remote) => {
       // Client assets are loaded against the remote.entry, but the manifest is needed at
       // Browser-time entrypoint URL (with possible placeholder origin)
-      const publicEntry = new URL(remote.entry, PLACEHOLDER_ORIGIN);
+      const publicEntry = new URL(clientResolver(remote.entry), PLACEHOLDER_ORIGIN);
 
       // Fetchable entry (at SSR time) with a valid origin
-      const cdnEntry = remote.cdnEntry;
+      const cdnEntry = hostResolver(remote.entry);
       const manifestURL = new URL('mf-manifest.json', cdnEntry);
 
       try {
@@ -106,37 +119,10 @@ export async function getRemoteStyles(remotes: ThemeRemote[]): Promise<string[]>
   );
   return [...new Set(hrefOrPathnames.flat())];
 }
-/**
- * Adapt theme remote definitions with aliases for host-local remotes by swapping the client-local remote for the host-local remote.
- *
- * @param remotes remote definitions
- */
-function adaptSSRRemotes(remotes: ThemeRemote[]): Omit<ThemeRemote, 'cdnEntry'>[] {
-  return remotes.map((remote) => {
-    const { cdnEntry, ...rest } = remote;
-    return { ...rest, entry: cdnEntry };
-  });
-}
 
 /**
- * Load remotes using an SSR-enabled Module Federation instance.
- *
- * @param name application name
- * @param remotes remotes definitions
+ * Create Module Federation plugins for Node loading of federated extensions
  */
-export async function loadServerRemotes<T>(name: string, remotes: ThemeRemote[]): Promise<T[]> {
-  // Server: no plugin-created instance exists, use our own.
-  const instance = createMFInstance({
-    name,
-    remotes: adaptSSRRemotes(remotes),
-    shared: HOST_RUNTIME_SHARED,
-    plugins: [createSSREntryLoader() as any],
-  });
-  return Promise.all(
-    remotes.map(async (remote) => {
-      const module = await instance.loadRemote<T>(remote.name);
-      if (!module) throw new Error(`Remote module "${remote.name}" could not be loaded`);
-      return module;
-    }),
-  );
+export function createPlugins(): UserOptions['plugins'] {
+  return [createSSREntryLoader() as any];
 }

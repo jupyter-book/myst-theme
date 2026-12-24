@@ -164,7 +164,8 @@ export function useLaunchBinder() {
   const getUserServerUrl = useCallback(
     (location?: string) => {
       let userServerUrl = server?.userServerUrl;
-      if (userServerUrl && location) {
+      // JupyterLite has no lab UI to open, its url is only '/'
+      if (userServerUrl && userServerUrl !== '/' && location) {
         // add the location to the url pathname
         const url = new URL(userServerUrl);
         url.pathname = `${url.pathname}lab/tree${location}`.replace(/\/+/g, '/');

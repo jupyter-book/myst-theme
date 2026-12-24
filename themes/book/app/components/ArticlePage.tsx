@@ -121,7 +121,9 @@ export const ArticlePage = React.memo(function ({
           )}
           {compute?.enabled &&
             compute.features.notebookCompute &&
-            article.kind === SourceFileKind.Notebook && <NotebookToolbar showLaunch />}
+            article.kind === SourceFileKind.Notebook && (
+              <NotebookToolbar showLaunch location={location} />
+            )}
           {compute?.enabled && article.kind === SourceFileKind.Article && (
             <ErrorTray pageSlug={article.slug} />
           )}

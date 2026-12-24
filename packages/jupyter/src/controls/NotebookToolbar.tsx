@@ -6,15 +6,23 @@ import {
   useBusyScope,
 } from '../execute/index.js';
 import { useThebeServer } from 'thebe-react';
+import { useLaunchBinder } from '../hooks.js';
 import { PowerIcon } from '@heroicons/react/24/outline';
 import { Spinner } from './Spinner.js';
 import { Clear, Launch, Restart, Run } from './Buttons.js';
 import classNames from 'classnames';
 
-export function NotebookToolbar({ showLaunch = false }: { showLaunch?: boolean }) {
+export function NotebookToolbar({
+  showLaunch = false,
+  location,
+}: {
+  showLaunch?: boolean;
+  location?: string;
+}) {
   const { slug, ready, state, start, resetAll, clearAll, execute } = useExecutionScope();
   const busy = useBusyScope();
   const { connecting, connect, ready: serverReady, server, error: serverError } = useThebeServer();
+  const { getUserServerUrl } = useLaunchBinder();
   const computable = selectIsComputable(state, slug);
   const handleStart = () => {
     if (!connect) {
@@ -29,7 +37,7 @@ export function NotebookToolbar({ showLaunch = false }: { showLaunch?: boolean }
   const handleRun = () => execute(slug);
   const handleLaunch = () => {
     if (!serverReady || !server?.settings) return;
-    window.open(`${server.settings.baseUrl}?token=${server.settings.token}`, '_blank');
+    window.open(getUserServerUrl(location), '_blank');
   };
 
   const building = selectAreExecutionScopesBuilding(state, slug);

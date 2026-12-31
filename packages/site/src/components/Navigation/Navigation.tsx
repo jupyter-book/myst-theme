@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { useNavOpen, useSiteManifest, useThemeTop } from '@myst-theme/providers';
+import { useNavOpen, useSiteManifest, useTopSpacingProvider } from '@myst-theme/providers';
 import { PrimarySidebar } from './PrimarySidebar.js';
 import type { Heading } from '@myst-theme/common';
 import { getProjectHeadings } from '@myst-theme/common';
@@ -80,7 +80,7 @@ export const ConfigurablePrimaryNavigation = ({
   navbarEnd?: GenericParent;
 }) => {
   const [open, setOpen] = useNavOpen();
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
 
   if (children)
     console.warn(

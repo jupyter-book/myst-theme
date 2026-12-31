@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import type { FooterLinks, NavigationLink } from '@myst-theme/common';
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 
 export const FooterLink = ({
   title,
@@ -10,7 +10,7 @@ export const FooterLink = ({
   group,
   right,
 }: NavigationLink & { right?: boolean }) => {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const linkText = short_title || title;
   return (
     <Link
@@ -20,8 +20,19 @@ export const FooterLink = ({
         { 'myst-footer-link-prev': right, 'myst-footer-link-next': !right },
       )}
       to={url}
-      aria-label={`${right ? 'Previous: ' : 'Next: '}${linkText}`}
     >
+      {/*
+        The link's accessible name (what a screen reader announces, and what a voice-control
+        user says to follow it) is "Next: <page title>" or "Previous: <page title>".
+        WCAG 2.5.3 "Label in Name" requires that name to contain the link's visible label,
+        so don't override it with an aria-label that leaves out shown text. Instead:
+        - The small section name above the title is repeated context (it is also in the
+          sidebar), not part of the label. It is hidden from screen readers with
+          aria-hidden, so it is not read before every title.
+        - The direction is only shown as an arrow, so "Next:" or "Previous:" is added as
+          text that only screen readers get (sr-only).
+        The name then comes from the link's remaining text.
+      */}
       <div className="flex h-full align-middle">
         {right && (
           <ArrowLeftIcon
@@ -31,9 +42,13 @@ export const FooterLink = ({
           />
         )}
         <div className={classNames('flex-grow', { 'text-right': right })}>
-          <div className="myst-footer-link-group text-xs text-myst-text-tertiary">
+          <div
+            className="myst-footer-link-group text-xs text-myst-text-tertiary"
+            aria-hidden="true"
+          >
             {group || ' '}
           </div>
+          <span className="sr-only">{right ? 'Previous: ' : 'Next: '}</span>
           {linkText}
         </div>
         {!right && (

@@ -9,7 +9,7 @@ import type {
   Heading,
   NavigationLink,
   PageLoader,
-  ConfigRemote,
+  ThemeExtensionConfig,
 } from './types.js';
 import type { GenericParent } from 'myst-common';
 import { slugToUrl } from 'myst-common';
@@ -139,7 +139,7 @@ export function getBreadcrumbs(
   return trail;
 }
 
-type UpdateUrl = (url: string) => string;
+export type UpdateUrl = (url: string, props?: { includeBaseUrl?: boolean }) => string;
 
 function updateMdastStaticLinksInplace(mdast: GenericParent, updateUrl: UpdateUrl) {
   // Fix all of the images to point to the CDN
@@ -181,7 +181,7 @@ export function updateSiteManifestStaticLinksInplace(
 ): SiteManifest {
   data.actions?.forEach((action) => {
     if (!action.static) return;
-    action.url = updateUrl(action.url);
+    action.url = updateUrl(action.url, { includeBaseUrl: false });
   });
   // TODO: this needs to be based on the template.yml in the future
   // We have moved logo/logo_dark to options in v1.1.28
@@ -339,8 +339,10 @@ export function parseRedirect(redirect: string): Redirect | undefined {
  *
  * @param spec specification string
  */
-export function parseExtensionSpec(spec: string): ConfigRemote | undefined {
-  const match = spec.match(/([^@]+)@(.*)/);
+export function parseExtensionSpec(spec: string): ThemeExtensionConfig | undefined {
+  // Require <name> <optional-whitespace> @ <optional-whitespace> <name>
+  // https://regexper.com/#%28%5B%5E%40%5Cs%5D%2B%29%5Cs*%40%5Cs*%28%5B%5E%40%5Cs%5D%2B%29
+  const match = spec.match(/([^@\s]+)\s*@\s*([^@\s]+)/);
   if (!match) {
     return undefined;
   }

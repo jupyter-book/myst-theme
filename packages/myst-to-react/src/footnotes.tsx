@@ -20,6 +20,7 @@ function FootnoteDefinition({ identifier }: { identifier: string }) {
 }
 
 export const FootnoteReference: NodeRenderer = ({ node, className }) => {
+  const number = node.enumerator ?? node.number ?? node.identifier;
   return (
     <HoverPopover
       openDelay={0}
@@ -30,10 +31,11 @@ export const FootnoteReference: NodeRenderer = ({ node, className }) => {
           <HashLink
             id={`fn-${node.identifier}`}
             title="Link to Footnote"
+            label={`Footnote ${number}`}
             scrollBehavior="instant"
             canSelectText
           >
-            [{node.enumerator ?? node.number ?? node.identifier}]
+            [{number}]
           </HashLink>
         </sup>
       </span>

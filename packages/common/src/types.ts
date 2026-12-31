@@ -26,19 +26,38 @@ export type Heading = {
   open_in_same_tab?: boolean;
 };
 
-export type ConfigRemote = {
+/**
+ * Parsed config extension type
+ *
+ * Derived from parsing `<name> @ <entry>`.
+ **/
+export type ThemeExtensionConfig = {
   name: string;
   entry: string;
 };
 
+/**
+ * Resolveable remote expanded from ThemeExtensionConfig.
+ *
+ * May be passed to browser / Node federated remote loaders.
+ * The cdnEntry is used by the server when the remote is defined
+ * relative to the current site. By resolving from the CDN, we
+ * can avoid needing to proxy the public path during SSR
+ */
 export type ThemeRemote = {
   name: string;
   entry: string;
   // Fetchable by SSR host
-  hostEntry: string;
+  cdnEntry: string;
   type: 'module';
 };
 
+/**
+ * High-level extension information required by MyST Theme
+ * to load an extension and its styles.
+ *
+ * Produced by site loaders for page routes
+ */
 export type ThemeExtensionsMetadata = {
   remotes: ThemeRemote[];
   remoteStyles: string[];

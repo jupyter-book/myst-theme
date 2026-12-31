@@ -8,7 +8,12 @@ import {
   ArticleStatusBadge,
 } from './controls/ArticleCellControls.js';
 import { JupyterIcon } from '@scienceicons/react/24/solid';
-import { useLinkProvider, useThemeTop, useXRefState, withBaseurl } from '@myst-theme/providers';
+import {
+  useNavigationProvider,
+  useTopSpacingProvider,
+  useXRefState,
+  withBaseurl,
+} from '@myst-theme/providers';
 import { useComputeOptions } from './providers.js';
 
 const PlaceholderContext = React.createContext<{ placeholder?: GenericNode }>({});
@@ -43,8 +48,8 @@ export function OutputDecoration({
 }) {
   const { kind } = useCellExecution(outputId);
   const compute = useComputeOptions();
-  const Link = useLinkProvider();
-  const top = useThemeTop();
+  const { Link } = useNavigationProvider();
+  const top = useTopSpacingProvider();
   const { inCrossRef } = useXRefState();
   const showComputeControls =
     compute?.enabled &&

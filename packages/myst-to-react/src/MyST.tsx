@@ -1,6 +1,6 @@
 import { matches } from 'unist-util-select';
 import type { NodeRenderersValidated } from '@myst-theme/providers';
-import { useNodeRenderers } from '@myst-theme/providers';
+import { useNodeRenderersProvider } from '@myst-theme/providers';
 import type { GenericNode } from 'myst-common';
 
 function DefaultComponent({ node, className }: { node: GenericNode; className?: string }) {
@@ -27,7 +27,7 @@ export function MyST({
   ast?: GenericNode | GenericNode[];
   className?: string;
 }) {
-  const renderers = useNodeRenderers();
+  const renderers = useNodeRenderersProvider();
   if (!ast) return null;
   if (!Array.isArray(ast)) {
     const Component = selectRenderer(renderers, ast);

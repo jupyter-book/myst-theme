@@ -33,12 +33,13 @@ jobs:
       # Changesets action will set published=true if it does publish
       - name: Create Release Pull Request or Publish to npm
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: bun run version
-          publish: bun run publish:ci
-          commit: 🚀 Release
-          createGithubReleases: false
+          version-script: bun run version
+          publish-script: bun run publish:ci
+          commit-message: 🚀 Release
+          pr-title: 🚀 Release
+          create-github-releases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Notification if a publish happens

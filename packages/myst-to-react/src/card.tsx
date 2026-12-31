@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NodeRenderer } from '@myst-theme/providers';
 import classNames from 'classnames';
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 import { MyST } from './MyST.js';
 import type { GenericNode } from 'myst-common';
 
@@ -87,7 +87,7 @@ function ExternalOrInternalLink({
   prefetch?: 'intent' | 'render' | 'none';
   children: React.ReactNode;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   if (to.startsWith('http') || isStatic) {
     return (
       <a href={to} className={className} target="_blank" rel="noopener noreferrer">

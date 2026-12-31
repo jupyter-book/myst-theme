@@ -14,9 +14,6 @@
     "lint": {
       "outputs": []
     },
-    "lint:format": {
-      "outputs": []
-    },
     "test": {
       "dependsOn": ["build"],
       "outputs": []

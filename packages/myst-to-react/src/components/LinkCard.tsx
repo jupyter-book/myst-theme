@@ -1,4 +1,4 @@
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 import { ArrowTopRightOnSquareIcon as ExternalLinkIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 
@@ -19,7 +19,7 @@ export function LinkCard({
   thumbnail?: string | null;
   className?: string;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   return (
     <div
       className={classNames('hover-card-content rounded overflow-hidden', className, {

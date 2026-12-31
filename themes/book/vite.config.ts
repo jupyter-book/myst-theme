@@ -5,10 +5,7 @@ import { normalizeBaseURL } from '@myst-theme/common';
 
 export default defineConfig(({ mode }) => {
   const baseConfig: UserConfig = {
-    plugins: [
-      reactRouter(),
-      envOnlyMacros(),
-    ],
+    plugins: [reactRouter(), envOnlyMacros()],
 
     build: {
       assetsDir: '_assets',

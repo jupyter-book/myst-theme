@@ -1,11 +1,11 @@
 import classNames from 'classnames';
 import type { BreadcrumbItem } from '@myst-theme/common';
-import { useLinkProvider } from '@myst-theme/providers';
+import { useNavigationProvider } from '@myst-theme/providers';
 import { ChevronRightIcon, HomeIcon } from '@heroicons/react/24/solid';
 
 /** Render a breadcrumb trail. `items` comes from `getBreadcrumbs()` */
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   return (
     <nav aria-label="Breadcrumb" className="myst-breadcrumbs not-prose min-w-0 mr-2">
       <ol className="flex flex-wrap items-center gap-1 pl-0 my-0 list-none text-myst-text-secondary">

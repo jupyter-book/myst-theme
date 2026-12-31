@@ -7,7 +7,7 @@ import {
   useNavOpen,
   useSiteManifest,
   useGridSystemProvider,
-  useThemeTop,
+  useTopSpacingProvider,
   useIsWide,
   useBannerState,
 } from '@myst-theme/providers';
@@ -161,7 +161,7 @@ export const PrimarySidebar = ({
   hide_toc?: boolean;
   mobileOnly?: boolean;
 }) => {
-  const top = useThemeTop();
+  const top = useTopSpacingProvider();
   const { bannerState } = useBannerState();
   const grid = useGridSystemProvider();
   const footerRef = useRef<HTMLDivElement>(null);

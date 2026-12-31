@@ -1,5 +1,5 @@
 import type { Config } from '@react-router/dev/config';
-import { normalizeBaseURL } from '@myst-theme/common'
+import { normalizeBaseURL } from '@myst-theme/common';
 
 // Inputs
 const IS_VITE_BUILD_HTML = !!process.env.VITE_BUILD_HTML;

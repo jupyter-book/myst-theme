@@ -6,6 +6,7 @@ import pkg from "./package.json" with { type: "json" };
 
 const builtName = "fancy-note";
 const extensionName = "theme-extension";
+const entrypoint = "./src/index.tsx";
 
 export default defineConfig({
   plugins: [
@@ -13,7 +14,6 @@ export default defineConfig({
       name: extensionName,
       filename: "themeExtension.js",
       type: "module",
-
       exposes: {
         ".": "./src/index",
       },
@@ -27,6 +27,7 @@ export default defineConfig({
   build: {
     // Ensure that SSR build doesn't clobber client build
     emptyOutDir: false,
+    outDir: `dist/${builtName}/`,
   },
   ssr: {
     // By default, the SSR remote entry keeps these external to resolve from the host,
@@ -35,20 +36,20 @@ export default defineConfig({
   },
   environments: {
     client: {
-      input: "./src/index.tsx",
-      build: { outDir: `dist/${builtName}/`, target: "chrome89" },
+      input: entrypoint,
     },
     ssr: {
       build: {
-        outDir: `dist/${builtName}/`,
-        ssr: "./src/index.tsx",
+        ssr: entrypoint,
       },
     },
   },
+  // bun run dev
   server: {
     origin: "http://localhost:8080",
     port: 8080,
     cors: true,
   },
+  // bun run preview
   preview: { port: 8080, cors: true },
 });

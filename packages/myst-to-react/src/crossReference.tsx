@@ -2,7 +2,7 @@ import type { CrossReference } from 'myst-spec';
 import type { PageLoader } from '@myst-theme/common';
 import { MYST_SPEC_VERSION } from '@myst-theme/common';
 import {
-  useLinkProvider,
+  useNavigationProvider,
   useReferences,
   XRefProvider,
   useXRefState,
@@ -154,7 +154,7 @@ export function CrossReferenceHover({
   className?: string;
   children: React.ReactNode;
 }) {
-  const Link = useLinkProvider();
+  const { Link } = useNavigationProvider();
   const parent = useXRefState();
   const remoteBaseUrl = remoteBaseUrlIn ?? parent.remoteBaseUrl;
   const remote = !!remoteBaseUrl || parent.remote || remoteIn;

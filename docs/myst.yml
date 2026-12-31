@@ -77,4 +77,4 @@ site:
     redirects:
       - /old-permalinks -> /permalinks
     extensions:
-      - theme-extension@/fancy-note/mf-manifest.json
+      - theme-extension@/fancy-note

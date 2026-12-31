@@ -67,7 +67,8 @@ const mathRenderer: NodeRenderer<MathLike> = ({ node, className }) => {
               : undefined
           }
           dangerouslySetInnerHTML={{ __html: node.html }}
-          className="flex-grow overflow-x-auto overflow-y-hidden"
+          // Give tall KaTeX glyphs room inside the clip without changing the row height.
+          className="flex-grow overflow-x-auto overflow-y-hidden py-[0.45em] -my-[0.45em]"
         />
         {node.enumerator && (
           <div className="relative self-center flex-none pl-2 m-0 text-right select-none">

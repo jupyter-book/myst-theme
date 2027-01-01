@@ -310,7 +310,8 @@ const BASIC_RENDERERS: BasicNodeRenderers = {
         ref={ref}
         tabIndex={isScrollable ? 0 : undefined}
         role={isScrollable ? 'region' : undefined}
-        aria-label="table content"
+        // Only a region can have a name: ARIA doesn't allow one on a plain div.
+        aria-label={isScrollable ? 'table content' : undefined}
         className="overflow-auto"
       >
         <table className={classNames(node.class, className)} style={node.style}>

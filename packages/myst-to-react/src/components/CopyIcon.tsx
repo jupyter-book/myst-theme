@@ -1,12 +1,19 @@
 import { DocumentDuplicateIcon, CheckIcon } from '@heroicons/react/24/outline';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 
 export function CopyIcon({ text, className }: { text: string; className?: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const latestAttempt = useRef(0);
   const copied = status === 'copied';
   const failed = status === 'failed';
   const label = failed ? 'Copy failed. Try again' : 'Copy code to clipboard';
+
+  useEffect(() => {
+    // Ignore pending writes for the previous code block.
+    latestAttempt.current += 1;
+    setStatus('idle');
+  }, [text]);
 
   useEffect(() => {
     if (status === 'idle') return;
@@ -16,11 +23,12 @@ export function CopyIcon({ text, className }: { text: string; className?: string
 
   const onClick = async () => {
     if (copied) return;
+    const attempt = ++latestAttempt.current;
     try {
       await navigator.clipboard.writeText(text);
-      setStatus('copied');
+      if (attempt === latestAttempt.current) setStatus('copied');
     } catch {
-      setStatus('failed');
+      if (attempt === latestAttempt.current) setStatus('failed');
     }
   };
   return (
